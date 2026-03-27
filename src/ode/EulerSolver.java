@@ -1,4 +1,4 @@
-package ode.solvers;
+package ode;
 
 
 public class EulerSolver implements ODESolver {
