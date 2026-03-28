@@ -1,5 +1,5 @@
 package ode;
 
-public class Rk4(){
+public class Rk4 (){
 
 }
