@@ -2,7 +2,7 @@ package ode.solvers;
 
 import model.Model;
 
-public class EulerSolver {
+public class EulerSolver implements ODESolver {
 
     /**
      * Uses the Euler solver to provide an approximation to the state of 
