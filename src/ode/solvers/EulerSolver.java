@@ -1,8 +1,7 @@
 package ode.solvers;
 
-import model.Model;
 
-public class EulerSolver {
+public class EulerSolver implements ODESolver {
 
     /**
      * Uses the Euler solver to provide an approximation to the state of 
@@ -12,9 +11,9 @@ public class EulerSolver {
      * @param h the step size, i.e. how fast can the the system go
      * @return an array of approximated states at each time interval t
      */
-    public static double[] step(Model system, double[] state, double h) {
-        double t=0.0;
-        double[] derivatives = system.evaluate(t,state); // computeDerivetives should be inside other systems well use
+     @Override
+    public double[] step(ODESystem system, double[] state, double h) {
+        double[] derivatives = system.computeDerivetives(state);
         double[] newStates = new double[state.length];
 
         for (int i = 0; i < state.length; i++) {
