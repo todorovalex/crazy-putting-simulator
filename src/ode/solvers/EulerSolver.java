@@ -1,6 +1,8 @@
 package ode.solvers;
 
 
+import ode.systems.ODESystem;
+
 public class EulerSolver implements ODESolver {
 
     /**

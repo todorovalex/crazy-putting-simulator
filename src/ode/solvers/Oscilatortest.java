@@ -104,10 +104,13 @@ public class Oscilatortest {
         XYChart chart = new XYChartBuilder()
                 .width(900)
                 .height(600)
-                .title("Accuracy Comparison: Euler vs RK4")
-                .xAxisTitle("Step size h")
-                .yAxisTitle("Total error")
+                .title("Accuracy Comparison: Euler vs RK4 (log-log)")
+                .xAxisTitle("Step size h (log)")
+                .yAxisTitle("Total error (log)")
                 .build();
+
+        chart.getStyler().setXAxisLogarithmic(true);
+        chart.getStyler().setYAxisLogarithmic(true);
 
         chart.addSeries("Euler Error", hValues, eulerErrors);
         chart.addSeries("RK4 Error", hValues, rk4Errors);
