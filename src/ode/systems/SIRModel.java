@@ -1,9 +1,9 @@
-package model;
-public class SIRModel implements Model{
-//PARAMETERS from the range they said to use in the manual
-		double k= 2.5;   
-        double gamma= 1.5;   
-        double miu= 0.001;
+package ode.systems;
+public class SIRModel implements ODESystem{
+//PARAMETERS 
+		private final double k;   
+        private final double gamma;   
+        private final double miu;
 
         public SIRModel(double k, double gamma, double miu) 
         {
@@ -13,7 +13,7 @@ public class SIRModel implements Model{
         }
 		
 		@Override
-        public double[] evaluate(double t, double[] y) 
+        public double[] computeDerivatives(double[] y) 
 		{
             double S= y[0];
             double I= y[1];
@@ -26,21 +26,4 @@ public class SIRModel implements Model{
             return new double[]{S_prim, I_prim, R_prim};
 		}
 
-        public static void main(String[] args) {
-            SIRModel model= new SIRModel(2.5, 1.5, 0.001);
-            double[] variables= {0.999, 0.001, 0.0};
-            double t= 0.0;
-			int n= 10; //steps like in the old for
-
-        	for (int i=0; i<n; i++) 
-			{
-            	System.out.println("t=" + t + ";   S=" + variables[0] + ";   I=" + variables[1] + ";   R=" + variables[2]);
-            	double[] derivatives= model.evaluate(t, variables);
-            	double h= 0.1;
-            	variables[0]+= h*derivatives[0];
-            	variables[1]+= h*derivatives[1];
-            	variables[2]+= h*derivatives[2];
-            	t+= h;
-        	}
-        }
 }
