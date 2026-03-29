@@ -1,5 +1,7 @@
 package ode.solvers;
 
+import ode.systems.ODESystem;
+
 public interface ODESolver {
 
     /**

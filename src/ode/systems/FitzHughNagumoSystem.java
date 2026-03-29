@@ -1,4 +1,4 @@
-package ode.solvers;
+package ode.systems;
 
 
 public class FitzHughNagumoSystem implements ODESystem {

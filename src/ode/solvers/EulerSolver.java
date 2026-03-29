@@ -1,4 +1,4 @@
-package ode;
+package ode.solvers;
 
 
 public class EulerSolver implements ODESolver {
@@ -13,7 +13,7 @@ public class EulerSolver implements ODESolver {
      */
      @Override
     public double[] step(ODESystem system, double[] state, double h) {
-        double[] derivatives = system.computeDerivetives(state);
+        double[] derivatives = system.computeDerivatives(state);
         double[] newStates = new double[state.length];
 
         for (int i = 0; i < state.length; i++) {
