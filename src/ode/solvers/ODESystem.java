@@ -1,4 +1,4 @@
-package ode.solvers;
+package ode.systems;
 
 
 //  Interface for a general ODE system.
