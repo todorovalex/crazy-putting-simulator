@@ -1,4 +1,4 @@
-package input;
+package ode.input;
 
 public class SimulationConfig {
     private final String modelName;
