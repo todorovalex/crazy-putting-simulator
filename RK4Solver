@@ -1,6 +1,6 @@
 package ode.solvers;
 
-public class RK4Solver {
+public class RK4Solver implements ODESolver {
 
     /**
      * Advances the ODE system by one time step using the RK4 method.
