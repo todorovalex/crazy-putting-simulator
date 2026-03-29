@@ -1,10 +1,10 @@
-package model;
+package ode.systems;
 
 import java.util.Arrays;
 
 import ode.solvers.EulerSolver;
 
-public class LoktaVoltera implements Model {
+public class LoktaVoltera implements ODESystem {
     
     private final double alpha;
     private final double beta;
@@ -45,7 +45,7 @@ public class LoktaVoltera implements Model {
     //  *         { dx/dt, dy/dt }
     //  */
     @Override
-    public double [] evaluate (double t, double [] u){
+    public double [] computeDerivatives (double [] u){
         double x = u[0]; 
         double y = u[1];
 
@@ -55,25 +55,6 @@ public class LoktaVoltera implements Model {
         return new double [] {dxdt, dydt};
     }
 
-
-    public static void main(String [] args){
-
-        LoktaVoltera lv = new LoktaVoltera(1, 0.5, 0.6, 0.2);
-        double t = 1;
-        double [] prey_predator = {5,7};
-        double h = 0.1;
-
-        double [][] prey_predator_Population = new double[(int)(t/h)][];
-
-
-        prey_predator_Population[0] = lv.evaluate(0, prey_predator);
-        for(int i = 1; i < prey_predator_Population.length; i++){
-            prey_predator_Population[i] = EulerSolver.step(lv,prey_predator,h);
-        }
-
-        System.out.println(Arrays.deepToString(prey_predator_Population));
-
-    }
 
 
     
