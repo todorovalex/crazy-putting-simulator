@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 import ode.solvers.EulerSolver;
 
-public class LoktaVoltera implements ODESystem {
+public class LotkaVolterra implements ODESystem {
     
     private final double alpha;
     private final double beta;
@@ -24,7 +24,7 @@ public class LoktaVoltera implements ODESystem {
      * the interaction strengths between prey and predators.</p>
      */
 
-     public LoktaVoltera(double alpha, double beta, double gamma, double delta) throws RuntimeException {
+     public LotkaVolterra(double alpha, double beta, double gamma, double delta) throws RuntimeException {
 
         if(alpha * beta * gamma * delta < 0){
             throw new RuntimeException (" Invalid parameters: All parameters should be greater than zero.");
