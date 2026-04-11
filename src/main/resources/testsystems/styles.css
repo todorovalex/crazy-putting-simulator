@@ -1,0 +1,87 @@
+.root-container {
+    -fx-background-color: #f5f5f5; /* Light gray background */
+    -fx-padding: 20px; /* Padding around the content */
+}
+.button:hover{
+    -fx-background-color: #8A38F5; /* Green background */
+    -fx-text-fill: white; /* White text */
+    -fx-cursor: hand; /* Cursor changes to hand on hover */
+
+}
+
+.button {
+    -fx-background-color: white; /* Darker green on hover */
+    -fx-padding: 10px 20px; /* Padding around the text */
+    -fx-font-weight: bold; /* Bold text */
+    -fx-font-size: 16px; /* Font size */
+    -fx-border-radius: 10px; /* Rounded corners */
+    -fx-border-color: black; /* Border color */
+    -fx-border-width: 1px; /* Border width */
+    -fx-overflow: hidden; /* Hide overflow to maintain rounded corners */
+
+}
+
+.title {
+    -fx-font-size: 48px; /* Larger font size for the title */
+    -fx-font-weight: bold; /* Bold text for the title */
+    -fx-text-fill: #8A38F5; /* Darker text color for the title */
+    
+}
+
+.subtitle {
+    -fx-font-size: 32px; /* Font size for subtitles */
+    -fx-font-weight: bold; /* Bold text for subtitles */
+    -fx-text-fill: #8A38F5; /* Darker text color for subtitles */
+}
+
+.header {
+    -fx-font-size: 24px; /* Font size for headers */
+    -fx-font-weight: bold; /* Bold text for headers */
+    -fx-text-fill: #4E00B4; /* Darker text color for headers */
+}
+
+.input-field {
+    -fx-padding: 5px; /* Padding inside the input field */
+    -fx-border-color: #8A38F5; /* Border color for the input field */
+    -fx-border-width: 1px; /* Border width for the input field */
+    -fx-border-radius: 5px; /* Rounded corners for the input field */
+    -fx-focus-color: #8A38F5; /* Border color when the input field is focused */
+}
+
+.input-label {
+    -fx-font-size: 14px; /* Font size for input labels */
+    -fx-font-weight: bold; /* Bold text for input labels */
+    -fx-text-fill: black; /* Darker text color for input labels */
+}
+
+.radio-button {
+    -fx-font-size: 14px; /* Font size for radio buttons */
+    -fx-text-fill: black; /* Darker text color for radio buttons */
+    -fx-font-weight: bold; /* Bold text for radio buttons */
+}
+
+.run-button {
+    -fx-background-color: #8A38F5; /* Green background */
+    -fx-text-fill: white; /* White text */
+    -fx-padding: 10px 20px; /* Padding around the text */
+    -fx-font-weight: bold; /* Bold text */
+    -fx-font-size: 16px; /* Font size */
+    -fx-border-radius: 10px; /* Rounded corners */
+    -fx-border-color: black; /* Border color */
+    -fx-border-width: 1px; /* Border width */
+    -fx-overflow: hidden; /* Hide overflow to maintain rounded corners */
+    -fx-width: fill; /* Set a fixed width for the run button */
+}
+/* Style for the slider */
+/* Change the color of the bar (track) */
+.slider .track {
+    -fx-background-color: #d3d3d3;
+    -fx-background-radius: 5;
+}
+
+/* Change the color and shape of the draggable button (thumb) */
+.slider .thumb {
+    -fx-background-color: #8A38F5;
+    -fx-background-radius: 10;
+    -fx-padding: 10; /* Makes the thumb larger */
+}
