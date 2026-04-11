@@ -2,8 +2,6 @@ package testsystems.ode.solvers;
 
 import testsystems.ode.systems.ODESystem;
 
-import ode.systems.ODESystem;
-
 public class RK4Solver implements ODESolver {
 
     /**

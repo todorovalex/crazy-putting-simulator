@@ -1,9 +1,4 @@
-<<<<<<< HEAD:src/ode/systems/FitzHughNagumoSystem.java
-package ode.systems;
-=======
 package testsystems.ode.systems;
->>>>>>> david-test-model-graphs:src/main/java/testsystems/ode/systems/FitzHughNagumoSystem.java
-
 
 public class FitzHughNagumoSystem implements ODESystem {
     private final double a;

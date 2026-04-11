@@ -1,11 +1,7 @@
 package testsystems.ode.solvers;
 
 
-<<<<<<< HEAD:src/ode/solvers/EulerSolver.java
-import ode.systems.ODESystem;
-=======
 import testsystems.ode.systems.ODESystem;
->>>>>>> david-test-model-graphs:src/main/java/testsystems/ode/solvers/EulerSolver.java
 
 public class EulerSolver implements ODESolver {
 

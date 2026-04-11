@@ -1,12 +1,5 @@
 package testsystems.ode.systems;
 
-import java.util.Arrays;
-
-<<<<<<< HEAD:src/ode/systems/LotkaVolterra.java
-import ode.solvers.EulerSolver;
-
-=======
->>>>>>> david-test-model-graphs:src/main/java/testsystems/ode/systems/LotkaVolterra.java
 public class LotkaVolterra implements ODESystem {
     
     private final double alpha;
