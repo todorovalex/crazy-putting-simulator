@@ -12,25 +12,25 @@ package testsystems.ode.systems;
  *  ay - acceleration in y direction (m/s^2)
  */
 public class GolfBallODE implements ODESystem {
-    
-    private final TerrainFunction terrain;
-    private final double muK; 
-    private final double muS; 
-    private final double g = 9.81; 
+
+    private final Terrain terrain;
+    private final double muK;
+    private final double muS;
+    private final double g = 9.81;
 
     /**
-     * Constructs a GolfBallODE with the given kinetic friction coefficient.
+     * Constructs a GolfBallODE .
      * @param terrain the terrain height function
      * @param muK     kinetic friction coefficient (range: 0.05 - 0.1)
      * @param muS     static friction coefficient (range: 0.1 - 0.2, must be > muK)
      */
-    public GolfBallODE(double muK) {
+    public GolfBallODE(Terrain terrain, double muK, double muS) {
         if (muK <= 0 || muS <= muK) {
             throw new IllegalArgumentException("Static friction coefficient must be greater than kinetic, which must be larger zero.");
         }
         this.terrain = terrain;
         this.muK = muK;
-        this.musS = muS;
+        this.muS = muS;
     }
 
     /**
@@ -48,16 +48,16 @@ public class GolfBallODE implements ODESystem {
         double vx = state[2];
         double vy = state[3];
 
-        double slope_x =  NumericalDifferentiator.dhdx(terrain, x, y);
-        double slope_y = NumericalDifferentiator.dhdy(terrain, x, y);
+        double slope_x =  NumericalDifferentiation.dhdx(terrain, x, y);
+        double slope_y = NumericalDifferentiation.dhdy(terrain, x, y);
         double speed = Math.sqrt(vx * vx + vy * vy);
 
         double ax, ay;
 
         if (speed < 1e-6) {
             // ball is at rest — check static friction
-            double slopeM = NumericalDifferentiator.slopeMagnitude(terrain, x, y);
-            if (slopeM < muS) {
+            double slopeM = NumericalDifferentiation.slopeMagnitude(terrain, x, y);  
+              if (slopeM < muS) {
                 // static friction holds — ball stays still
                 ax = 0.0;
                 ay = 0.0;
@@ -75,7 +75,8 @@ public class GolfBallODE implements ODESystem {
         return new double[]{vx, vy, ax, ay};
     }
     
-    public TerrainFunction getTerrain() {
+
+    public Terrain getTerrain() {
         return terrain;
     }
 
