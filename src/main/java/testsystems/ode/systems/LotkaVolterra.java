@@ -30,16 +30,14 @@ public class LotkaVolterra implements ODESystem {
         this.gamma = gamma;
         this.delta = delta;
     }
-
-    // /**
-    //  * @param t the current time
-    //  * @param u the state vector of the system at time t.
-    //  *          For the Lotka–Volterra model:
-    //  *          u[0] = x(t)  // prey population
-    //  *          u[1] = y(t)  // predator population
-    //  * @return an array containing the derivatives of the state variables:
-    //  *         { dx/dt, dy/dt }
-    //  */
+/**
+* @param t the current time
+* @param u the state vector of the system at time t.
+*   For the Lotka–Volterra model:
+*   u[0] = x(t)  : prey population
+*   u[1] = y(t)  : predator population
+* @return an array containing the derivatives of the state variables: { dx/dt, dy/dt }
+*/
     @Override
     public double [] computeDerivatives (double [] u){
         double x = u[0]; 
