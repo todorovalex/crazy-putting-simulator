@@ -1,7 +1,4 @@
 package testsystems.ode.systems;
-
-
-//  Interface for a general ODE system.
  
 public interface ODESystem {
     /**
