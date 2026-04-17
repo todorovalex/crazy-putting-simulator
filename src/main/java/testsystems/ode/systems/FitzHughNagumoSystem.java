@@ -1,6 +1,5 @@
 package testsystems.ode.systems;
 
-
 public class FitzHughNagumoSystem implements ODESystem {
     private final double a;
     private final double b;

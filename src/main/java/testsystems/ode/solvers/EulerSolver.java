@@ -6,11 +6,10 @@ import testsystems.ode.systems.ODESystem;
 public class EulerSolver implements ODESolver {
 
     /**
-     * Uses the Euler solver to provide an approximation to the state of 
-     * a system at a time t
+     * Uses the Euler solver to provide an approximation to the state of a system at a time t
      * @param system system we are trying to model 
      * @param state an array containing the initial condition of the system 
-     * @param h the step size, i.e. how fast can the the system go
+     * @param h the step size
      * @return an array of approximated states at each time interval t
      */
      @Override

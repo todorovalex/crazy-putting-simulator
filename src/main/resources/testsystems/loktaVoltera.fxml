@@ -19,7 +19,7 @@
     <VBox style=" -fx-padding: 10;" alignment="CENTER_LEFT" spacing="20"
           xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
-          fx:controller="testsystems.LoktaVolteraController"> 
+          fx:controller="testsystems.controllers.LoktaVolteraController"> 
         <Label styleClass="subtitle" text="Lokta Voltera System " />
           <HBox spacing="20" alignment="CENTER_LEFT">
 
