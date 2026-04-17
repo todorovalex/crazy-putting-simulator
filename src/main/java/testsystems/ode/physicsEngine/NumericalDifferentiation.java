@@ -9,23 +9,23 @@ public class NumericalDifferentiation {
     private static final double EPS = 1e-5;
 
     /**
-     * Computes dh/dx at position (x, y).
+     * Computes dh/dx at position (x,y).
      *
      * @param terrain the terrain height function
-     * @param x       horizontal position
-     * @param y       vertical position
-     * @return dh/dx at (x, y)
+     * @param x horizontal position
+     * @param y vertical position
+     * @return dh/dx at (x,y)
      */
     public static double dhdx(Terrain terrain, double x, double y) {
         return (terrain.height(x + EPS, y) - terrain.height(x - EPS, y)) / (2 * EPS);
     }
 
     /**
-     * Computes dh/dy at position (x, y).
+     * Computes dh/dy at position (x,y).
      *
      * @param terrain the terrain height function
-     * @param x       horizontal position
-     * @param y       vertical position
+     * @param x horizontal position
+     * @param y vertical position
      * @return dh/dy at (x, y)
      */
     public static double dhdy(Terrain terrain, double x, double y) {
@@ -37,8 +37,8 @@ public class NumericalDifferentiation {
      * Used for static friction check.
      *
      * @param terrain the terrain height function
-     * @param x       horizontal position
-     * @param y       vertical position
+     * @param x horizontal position
+     * @param y vertical position
      * @return slope magnitude at (x, y)
      */
     public static double slopeMagnitude(Terrain terrain, double x, double y) {

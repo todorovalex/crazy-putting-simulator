@@ -5,12 +5,12 @@ import testsystems.ode.systems.ODESystem;
  * Models the motion of a golf ball on a sloping terrain as a first-order ODE system.
  * uses the equations of motion from appendix B of the project manual.
  * State vector: [x, y, vx, vy]
- *  x  - horizontal position (m)
- *  y  - vertical position (m)
- *  vx - velocity in x direction (m/s)
- *  vy - velocity in y direction (m/s)
- *  ax - acceleration in x direction (m/s^2)
- *  ay - acceleration in y direction (m/s^2)
+ * x : horizontal position (m)
+ * y : vertical position (m)
+ * vx : velocity in x direction (m/s)
+ * vy : velocity in y direction (m/s)
+ * ax : acceleration in x direction (m/s^2)
+ * ay : acceleration in y direction (m/s^2)
  */
 public class GolfBallODE implements ODESystem {
 
@@ -22,8 +22,8 @@ public class GolfBallODE implements ODESystem {
     /**
      * Constructs a GolfBallODE .
      * @param terrain the terrain height function
-     * @param muK     kinetic friction coefficient (range: 0.05 - 0.1)
-     * @param muS     static friction coefficient (range: 0.1 - 0.2, must be > muK)
+     * @param muK kinetic friction coefficient (range: 0.05 - 0.1)
+     * @param muS static friction coefficient (range: 0.1 - 0.2, must be > muK)
      */
     public GolfBallODE(Terrain terrain, double muK, double muS) {
         if (muK <= 0 || muS <= muK) {
@@ -56,19 +56,15 @@ public class GolfBallODE implements ODESystem {
         double ax, ay;
 
         if (speed < 1e-6) {
-            // ball is at rest — check static friction
             double slopeM = NumericalDifferentiation.slopeMagnitude(terrain, x, y);  
               if (slopeM < muS) {
-                // static friction holds — ball stays still
                 ax = 0.0;
                 ay = 0.0;
             } else {
-                // slope overcomes static friction — ball slides downhill
                 ax = -g * slope_x - muK * g * (slope_x / slopeM);
                 ay = -g * slope_y - muK * g * (slope_y / slopeM);
             }
         } else {
-            // equations of motion from project manual Appendix B
             ax = -g * slope_x - muK * g * (vx / speed);
             ay = -g * slope_y - muK * g * (vy / speed);
         }
