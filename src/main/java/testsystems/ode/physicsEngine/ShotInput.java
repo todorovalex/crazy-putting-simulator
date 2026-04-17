@@ -18,11 +18,10 @@ public class ShotInput {
      * @param speed of the shot in m/s, capped at 5.0
      * @param degrees direction of the shot 
      */
-    public ShotInput(double speed, double degrees) {
+    public static ShotInput shotInputFromSpeedAndDirection(double speed, double degrees) {
         speed = Math.min(Math.abs(speed), VMAX);
         double radians = Math.toRadians(degrees);
-        this.vx = speed * Math.cos(radians);
-        this.vy = speed * Math.sin(radians);
+        return new ShotInput(speed * Math.cos(radians), speed * Math.sin(radians));
     }
 
     /**
