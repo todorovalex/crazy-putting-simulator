@@ -1,4 +1,6 @@
 package testsystems.ode.physicsEngine;
+import testsystems.ode.systems.ODESystem;
+import testsystems.ode.solvers.RK4Solver;
 
 import testsystems.ode.solvers.RK4Solver;
 import java.util.ArrayList;

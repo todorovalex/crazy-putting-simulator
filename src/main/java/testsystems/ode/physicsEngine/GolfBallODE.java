@@ -1,4 +1,5 @@
 package testsystems.ode.physicsEngine;
+import testsystems.ode.systems.ODESystem;
 
 /**
  * Models the motion of a golf ball on a sloping terrain as a first-order ODE system.
