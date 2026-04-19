@@ -1,4 +1,4 @@
-package testsystems;
+package testsystems.controllers;
 
 import java.io.IOException;
 

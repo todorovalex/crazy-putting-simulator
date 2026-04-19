@@ -3,5 +3,6 @@ module testsystems {
     requires javafx.fxml;
 
     opens testsystems to javafx.fxml;
+    opens testsystems.controllers to javafx.fxml;
     exports testsystems;
 }

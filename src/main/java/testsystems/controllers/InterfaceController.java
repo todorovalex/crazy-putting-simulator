@@ -1,4 +1,4 @@
-package testsystems;
+package testsystems.controllers;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;

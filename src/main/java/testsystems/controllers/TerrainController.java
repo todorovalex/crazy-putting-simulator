@@ -1,4 +1,4 @@
-package testsystems;
+package testsystems.controllers;
 
 import java.util.Random;
 
