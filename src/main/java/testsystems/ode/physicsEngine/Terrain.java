@@ -5,6 +5,20 @@ package testsystems.ode.physicsEngine;
  */
 public interface Terrain {
     double height(double x, double y);
+
+    /**
+     * Returns the partial derivative of height with respect to x at (x, y).
+     */
     double dhdx(double x, double y);
+
+    /**
+     * Returns the partial derivative of height with respect to y at (x, y).
+     */
     double dhdy(double x, double y);
+
+
+
+
+
+    
 }
