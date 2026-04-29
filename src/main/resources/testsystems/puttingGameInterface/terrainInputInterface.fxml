@@ -6,7 +6,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Slider?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -31,22 +31,35 @@
             </ComboBox>
         </VBox>
         <VBox alignment="TOP_LEFT" spacing="10">
-            <Label styleClass="input-label" text="Ball position (coordinates)" />
+            <Label styleClass="input-label" text="Ball position X" />
             <HBox alignment="TOP_LEFT" spacing="10">
-                <TextField fx:id="ballPositionInputX" promptText="X" styleClass="input-field" />
-                <TextField fx:id="ballPositionInputY" promptText="Y" styleClass="input-field" />
+                <Slider fx:id="ballPositionSliderX" min="0" max="20" value="7.0" blockIncrement="0.1" />
+                <Label fx:id="ballPositionLabelX" text="7.0" />
+            </HBox>
+            <Label styleClass="input-label" text="Ball position Y" />
+            <HBox alignment="TOP_LEFT" spacing="10">
+                <Slider fx:id="ballPositionSliderY" min="0" max="20" value="8.0" blockIncrement="0.1" />
+                <Label fx:id="ballPositionLabelY" text="8.0" />
             </HBox>
         </VBox>
         <VBox alignment="TOP_LEFT" spacing="10">
-            <Label styleClass="input-label" text="Target position (coordinates)" />
+            <Label styleClass="input-label" text="Target position X" />
             <HBox alignment="TOP_LEFT" spacing="10">
-                <TextField id="target_position_x" fx:id="targetPositionInputX" promptText="X" styleClass="input-field" stylesheets="@../styles.css" />
-                <TextField fx:id="targetPositionInputY" promptText="Y" styleClass="input-field" />
+                <Slider fx:id="targetPositionSliderX" min="0" max="20" value="14.0" blockIncrement="0.1" />
+                <Label fx:id="targetPositionLabelX" text="14.0" />
+            </HBox>
+            <Label styleClass="input-label" text="Target position Y" />
+            <HBox alignment="TOP_LEFT" spacing="10">
+                <Slider fx:id="targetPositionSliderY" min="0" max="20" value="1.0" blockIncrement="0.1" />
+                <Label fx:id="targetPositionLabelY" text="1.0" />
             </HBox>
         </VBox>
         <VBox alignment="TOP_LEFT" spacing="10">
             <Label styleClass="input-label" text="Target Radius" />
-            <TextField fx:id="targetRadiusInput" promptText="Radius" styleClass="input-field" text="0.1" />
+            <HBox alignment="TOP_LEFT" spacing="10">
+                <Slider fx:id="targetRadiusSlider" min="0.05" max="2.0" value="0.1" blockIncrement="0.05" />
+                <Label fx:id="targetRadiusLabel" text="0.1" />
+            </HBox>
         </VBox>
       <Button mnemonicParsing="false" onAction="#handlePreview" text="Preview Terrain" />
     </HBox>

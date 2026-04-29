@@ -4,7 +4,8 @@ import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.TextField;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseEvent;
@@ -17,30 +18,50 @@ public class TerrainInputInterfaceController {
 
     @FXML private Canvas terrainCanvas;
     @FXML private ComboBox<String> heightFunctionCombo;
-    @FXML private TextField ballPositionInputX;
-    @FXML private TextField ballPositionInputY;
-    @FXML private TextField targetPositionInputX;
-    @FXML private TextField targetPositionInputY;
-    @FXML private TextField targetRadiusInput;
+    @FXML private Slider ballPositionSliderX;
+    @FXML private Slider ballPositionSliderY;
+    @FXML private Slider targetPositionSliderX;
+    @FXML private Slider targetPositionSliderY;
+    @FXML private Slider targetRadiusSlider;
+    @FXML private Label ballPositionLabelX;
+    @FXML private Label ballPositionLabelY;
+    @FXML private Label targetPositionLabelX;
+    @FXML private Label targetPositionLabelY;
+    @FXML private Label targetRadiusLabel;
 
     private Terrain currentTerrain;
     private CourseConfig courseConfig = new CourseConfig();
 
     @FXML
     private void initialize() {
-        // Populate fields with defaults from CourseConfig
-        ballPositionInputX.setText(String.valueOf(courseConfig.getStartX()));
-        ballPositionInputY.setText(String.valueOf(courseConfig.getStartY()));
-        targetPositionInputX.setText(String.valueOf(courseConfig.getTargetX()));
-        targetPositionInputY.setText(String.valueOf(courseConfig.getTargetY()));
-        targetRadiusInput.setText(String.valueOf(courseConfig.getTargetRadius()));
+        // Set up slider values from defaults
+        ballPositionSliderX.setValue(courseConfig.getStartX());
+        ballPositionSliderY.setValue(courseConfig.getStartY());
+        targetPositionSliderX.setValue(courseConfig.getTargetX());
+        targetPositionSliderY.setValue(courseConfig.getTargetY());
+        targetRadiusSlider.setValue(courseConfig.getTargetRadius());
 
-        // Set up listeners for automatic updates on input change
-        ballPositionInputX.textProperty().addListener((obs, old, nw) -> handlePreview());
-        ballPositionInputY.textProperty().addListener((obs, old, nw) -> handlePreview());
-        targetPositionInputX.textProperty().addListener((obs, old, nw) -> handlePreview());
-        targetPositionInputY.textProperty().addListener((obs, old, nw) -> handlePreview());
-        targetRadiusInput.textProperty().addListener((obs, old, nw) -> handlePreview());
+        // Update labels when sliders change
+        ballPositionSliderX.valueProperty().addListener((obs, old, nw) -> {
+            ballPositionLabelX.setText(String.format("%.2f", nw.doubleValue()));
+            handlePreview();
+        });
+        ballPositionSliderY.valueProperty().addListener((obs, old, nw) -> {
+            ballPositionLabelY.setText(String.format("%.2f", nw.doubleValue()));
+            handlePreview();
+        });
+        targetPositionSliderX.valueProperty().addListener((obs, old, nw) -> {
+            targetPositionLabelX.setText(String.format("%.2f", nw.doubleValue()));
+            handlePreview();
+        });
+        targetPositionSliderY.valueProperty().addListener((obs, old, nw) -> {
+            targetPositionLabelY.setText(String.format("%.2f", nw.doubleValue()));
+            handlePreview();
+        });
+        targetRadiusSlider.valueProperty().addListener((obs, old, nw) -> {
+            targetRadiusLabel.setText(String.format("%.2f", nw.doubleValue()));
+            handlePreview();
+        });
 
         heightFunctionCombo.setValue("Flat");
         updateTerrain();
@@ -56,19 +77,15 @@ public class TerrainInputInterfaceController {
     @FXML
     private void handlePreview() {
         try {
-            if (!ballPositionInputX.getText().isEmpty() && !ballPositionInputY.getText().isEmpty() &&
-                !targetPositionInputX.getText().isEmpty() && !targetPositionInputY.getText().isEmpty() &&
-                !targetRadiusInput.getText().isEmpty()) {
-                
-                courseConfig.setStartX(Double.parseDouble(ballPositionInputX.getText()));
-                courseConfig.setStartY(Double.parseDouble(ballPositionInputY.getText()));
-                courseConfig.setTargetX(Double.parseDouble(targetPositionInputX.getText()));
-                courseConfig.setTargetY(Double.parseDouble(targetPositionInputY.getText()));
-                courseConfig.setTargetRadius(Double.parseDouble(targetRadiusInput.getText()));
-            }
+            courseConfig.setStartX(ballPositionSliderX.getValue());
+            courseConfig.setStartY(ballPositionSliderY.getValue());
+            courseConfig.setTargetX(targetPositionSliderX.getValue());
+            courseConfig.setTargetY(targetPositionSliderY.getValue());
+            courseConfig.setTargetRadius(targetRadiusSlider.getValue());
+            
             renderTerrain();
         } catch (NumberFormatException e) {
-            // Ignore partial input during typing
+            // Ignore parsing errors
         }
     }
 
