@@ -13,6 +13,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
 import testsystems.ode.input.CourseConfig;
+import testsystems.ode.physicsEngine.RuleBasedBot;
 import testsystems.ode.physicsEngine.ShotInput;
 import testsystems.ode.physicsEngine.ShotSimulator;
 import testsystems.ode.physicsEngine.Terrain;
@@ -68,31 +69,68 @@ public class GameController {
     // SHOOTS THE BALL
     @FXML
     private void handleShoot() {
-        stopAnimation();
+    stopAnimation();
 
-        double speed = speedSlider.getValue();
-        double angle = angleSlider.getValue();
+    double speed = speedSlider.getValue();
+    double angle = angleSlider.getValue();
 
-        ShotInput shot = ShotInput.fromSpeedAndDirection(speed, angle);
-        double[] initialState = shot.toInitialState(ballX, ballY);
+    ShotInput shot = ShotInput.fromSpeedAndDirection(speed, angle);
+    double[] initialState = shot.toInitialState(ballX, ballY);
 
-        ShotSimulator simulator = new ShotSimulator(
-            terrain,
-            config.getKineticFriction(),
-            config.getStaticFriction(),
-            config.getTargetX(),
-            config.getTargetY(),
-            config.getTargetRadius()
-        );
+    ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
+        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius());
 
-        ShotSimulator.SimulationResult result = simulator.simulate(initialState);
+    ShotSimulator.SimulationResult result = simulator.simulate(initialState);
+    shots++;
+    updateLabels();
+    statusLabel.setText("Shooting...");
 
-        shots++;
-        updateLabels();
-        statusLabel.setText("Shooting...");
+    String finalMessage = getResultMessage(result);
+    animateTrajectory(result.trajectory, finalMessage);
+    }
+    
+    @FXML
+    private void handlePlayBot() {
+    ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
+        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius());
+    RuleBasedBot bot = new RuleBasedBot(simulator, ballX, ballY,
+        config.getTargetX(), config.getTargetY());
+    ShotInput bestShot = bot.tryShotsFindBest();
+    
+    if (bestShot == null) { statusLabel.setText("Bot couldn't find a shot."); return; }
+    speedSlider.setValue(bestShot.getSpeed());
+    angleSlider.setValue(bestShot.getDirectionDegrees());
+    executeShot(bestShot, "Bot: ");
+    }
 
-        String finalMessage = getResultMessage(result);
-        animateTrajectory(result.trajectory, finalMessage);
+    @FXML
+    private void handlePlayMLBot() {
+    statusLabel.setText("ML Bot not implemented yet.");
+    }
+
+    private void executeShot(ShotInput shot, String prefix) {
+    stopAnimation();
+
+    double[] initialState = shot.toInitialState(ballX, ballY);
+    ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
+        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius());
+    ShotSimulator.SimulationResult result = simulator.simulate(initialState);
+    shots++;
+    updateLabels();
+    statusLabel.setText(prefix + "Shooting...");
+
+    String finalMessage;
+    switch (result.result) {
+        case IN_HOLE:  finalMessage = prefix + "IN THE HOLE!"; break;
+        case IN_WATER: finalMessage = prefix + "Ball fell in water!"; break;
+        case TIMEOUT:  finalMessage = prefix + "Ball timed out."; break;
+        default:
+            double[] fs = result.trajectory.get(result.trajectory.size() - 1);
+            ballX = fs[0]; ballY = fs[1];
+            finalMessage = String.format(prefix + "Stopped at (%.2f, %.2f)", ballX, ballY);
+            break;
+    }
+    animateTrajectory(result.trajectory, finalMessage);
     }
 
     // RESETS THE GAME
