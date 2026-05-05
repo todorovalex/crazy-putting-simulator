@@ -13,6 +13,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
 import testsystems.ode.input.CourseConfig;
+import testsystems.ode.physicsEngine.RaphtonNewton;
 import testsystems.ode.physicsEngine.RuleBasedBot;
 import testsystems.ode.physicsEngine.ShotInput;
 import testsystems.ode.physicsEngine.ShotSimulator;
@@ -99,13 +100,25 @@ public class GameController {
     
     if (bestShot == null) { statusLabel.setText("Bot couldn't find a shot."); return; }
     speedSlider.setValue(bestShot.getSpeed());
-    angleSlider.setValue(bestShot.getDirectionDegrees());
+    double deg = bestShot.getDirectionDegrees();
+    if (deg < 0) deg += 360;
+    angleSlider.setValue(deg);
     executeShot(bestShot, "Bot: ");
     }
 
     @FXML
     private void handlePlayMLBot() {
-    statusLabel.setText("ML Bot not implemented yet.");
+    ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
+        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius());
+    RaphtonNewton mlBot = new RaphtonNewton(simulator, ballX, ballY,
+        config.getTargetX(), config.getTargetY());
+    ShotInput bestShot = mlBot.findBestShot(2.5);
+
+    speedSlider.setValue(bestShot.getSpeed());
+    double deg = bestShot.getDirectionDegrees();
+    if (deg < 0) deg += 360;
+    angleSlider.setValue(deg);
+    executeShot(bestShot, "ML Bot: ");
     }
 
     private void executeShot(ShotInput shot, String prefix) {

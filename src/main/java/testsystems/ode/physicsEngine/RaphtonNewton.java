@@ -2,17 +2,23 @@ package testsystems.ode.physicsEngine;
 
 public class RaphtonNewton {
     private ShotSimulator simulator;
-    private double targetX = 10.0; 
-    private double targetY = 10.0;
+    private double startX;
+    private double startY;
+    private double targetX; 
+    private double targetY;
 
-    public RaphtonNewton(ShotSimulator simulator, double targetX, double targetY) {
+    public RaphtonNewton(ShotSimulator simulator, double startX, double startY, double targetX, double targetY) {
         this.simulator = simulator;
+        this.startX = startX;
+        this.startY = startY;
         this.targetX = targetX;
         this.targetY = targetY;
     }
 
     public double getErrorForStrength(double s) {
-        double[] initialState = new double[] { 0.0, 0.0, s, 0.0 };
+        double angle = Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
+        ShotInput shot = ShotInput.fromSpeedAndDirection(s, angle);
+        double[] initialState = shot.toInitialState(startX, startY);
         ShotSimulator.SimulationResult result = simulator.simulate(initialState);
         
         // We take the last point on the list
@@ -31,7 +37,7 @@ public class RaphtonNewton {
         return (error2 - error1) / epsilon;
     }
 
-    public void runNewton(double startS) {
+    public ShotInput findBestShot(double startS) {
         double s = startS;
         for (int i = 0; i < 50; i++) {
             double error = getErrorForStrength(s);
@@ -42,6 +48,8 @@ public class RaphtonNewton {
 
             s = s - (error / slope);
         }
-        System.out.println("Force optimale trouvée : " + s);
+       s = Math.max(0.1, Math.min(s, 5.0));
+       double angle = Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
+       return ShotInput.fromSpeedAndDirection(s, angle);
     }
 }
