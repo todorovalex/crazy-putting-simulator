@@ -1,9 +1,8 @@
 package testsystems.ode.physicsEngine;
-import testsystems.ode.systems.ODESystem;
-import testsystems.ode.solvers.RK4Solver;
-
 import java.util.ArrayList;
 import java.util.List;
+
+import testsystems.ode.solvers.RK4Solver;
 
 /**
  * Simulates a golf shot using RK4 solver.
@@ -110,8 +109,9 @@ public class ShotSimulator {
             state = solver.step(ode, state, dt);
             time += dt;
         }
-        if (time >= maxTime) {
-            result = Result.TIMEOUT;
+       if (time >= maxTime) {
+          trajectory.add(state.clone());
+          result = Result.STOPPED;
         }
         return new SimulationResult(trajectory, result, time, strokes, penalties);
     }

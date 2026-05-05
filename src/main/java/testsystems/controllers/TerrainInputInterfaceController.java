@@ -1,13 +1,13 @@
 package testsystems.controllers;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
-import javafx.scene.image.PixelWriter;
-import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import testsystems.ode.input.CourseConfig;
@@ -90,6 +90,22 @@ public class TerrainInputInterfaceController {
     }
 
     @FXML
+private void handlePlay() {
+    try {
+        FXMLLoader loader = new FXMLLoader(
+            getClass().getResource("/testsystems/puttingGameInterface/gameInterface.fxml")
+        );
+        Scene scene = terrainCanvas.getScene();
+        scene.setRoot(loader.load());
+
+        GameController gameController = loader.getController();
+        gameController.setup(currentTerrain, courseConfig);
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
+
+    @FXML
     private void handleCanvasClick(MouseEvent event) {
         double courseW = courseConfig.getCourseWidth();
         double courseH = courseConfig.getCourseHeight();
@@ -127,72 +143,21 @@ public class TerrainInputInterfaceController {
     }
 
     private void renderTerrain() {
-        if (currentTerrain == null) return;
+    if (currentTerrain == null) return;
 
-        double cw = terrainCanvas.getWidth();
-        double ch = terrainCanvas.getHeight();
+    double cw = terrainCanvas.getWidth();
+    double ch = terrainCanvas.getHeight();
 
-        // 1. Calculate the bounding box for the viewport
-        double bX = courseConfig.getStartX();
-        double bY = courseConfig.getStartY();
-        double tX = courseConfig.getTargetX();
-        double tY = courseConfig.getTargetY();
-        double tR = courseConfig.getTargetRadius();
+    GraphicsContext gc = terrainCanvas.getGraphicsContext2D();
 
-        double minX = Math.min(bX, tX - tR);
-        double maxX = Math.max(bX, tX + tR);
-        double minY = Math.min(bY, tY - tR);
-        double maxY = Math.max(bY, tY + tR);
+    gc.clearRect(0, 0, cw, ch);
 
-        double worldWidth = maxX - minX;
-        double worldHeight = maxY - minY;
+    // BACKGROUND
+    gc.setFill(Color.MEDIUMSEAGREEN);
+    gc.fillRect(0, 0, cw, ch);
 
-        // Ensure the viewport isn't zero-sized for identical points
-        if (worldWidth < 0.1) worldWidth = 1.0;
-        if (worldHeight < 0.1) worldHeight = 1.0;
-
-        // Add 15% padding
-        double padX = worldWidth * 0.15;
-        double padY = worldHeight * 0.15;
-
-        double vMinX = minX - padX;
-        double vMaxX = maxX + padX;
-        double vMinY = minY - padY;
-        double vMaxY = maxY + padY;
-
-        double vWidth = vMaxX - vMinX;
-        double vHeight = vMaxY - vMinY;
-
-        // 2. Render Heightmap
-        WritableImage image = new WritableImage((int) cw, (int) ch);
-        PixelWriter pw = image.getPixelWriter();
-
-        for (int x = 0; x < (int) cw; x++) {
-            for (int y = 0; y < (int) ch; y++) {
-                double worldX = vMinX + (x / cw) * vWidth;
-                double worldY = vMinY + (y / ch) * vHeight;
-                double h = currentTerrain.height(worldX, worldY);
-
-                
-                Color color = getColorForHeight(h);
-                int r = (int) (color.getRed() * 255);
-                int g = (int) (color.getGreen() * 255);
-                int b = (int) (color.getBlue() * 255);
-
-                pw.setColor(x, y, Color.rgb(r, g, b));
-                
-                
-            }
-        }
-
-        GraphicsContext gc = terrainCanvas.getGraphicsContext2D();
-        gc.clearRect(0, 0, cw, ch);
-        gc.drawImage(image, 0, 0);
-        
-        // 3. Draw Overlays using the same viewport mapping
-        drawOverlays(gc, cw, ch, vMinX, vMinY, vWidth, vHeight);
-    }
-
+    drawOverlays(gc);
+}
     public Color getColorForHeight(double h) {
         // Clamp height to [-10, 10]
 
@@ -262,23 +227,34 @@ public class TerrainInputInterfaceController {
         return Color.rgb(r, g, b);
     }
 
-    private void drawOverlays(GraphicsContext gc, double cw, double ch, double vMinX, double vMinY, double vW, double vH) {
-        // Ball position (Red Circle)
-        double bx = ((courseConfig.getStartX() - vMinX) / vW) * cw;
-        double by = ((courseConfig.getStartY() - vMinY) / vH) * ch;
-        gc.setFill(Color.RED);
-        gc.fillOval(bx - 5, by - 5, 10, 10);
+   private void drawOverlays(GraphicsContext gc) {
+    // BALL
+    double bx = toScreenX(courseConfig.getStartX());
+    double by = toScreenY(courseConfig.getStartY());
 
-        // Target Center (Blue Dot) and Radius (Blue Circle)
-        double tx = ((courseConfig.getTargetX() - vMinX) / vW) * cw;
-        double ty = ((courseConfig.getTargetY() - vMinY) / vH) * ch;
-        double tr = (courseConfig.getTargetRadius() / vW) * cw;
+    gc.setFill(Color.RED);
+    gc.fillOval(bx - 6, by - 6, 12, 12);
 
-        gc.setStroke(Color.BLUE);
-        gc.setLineWidth(2);
-        gc.strokeOval(tx - tr, ty - tr, tr * 2, tr * 2);
-        
-        gc.setFill(Color.BLUE);
-        gc.fillOval(tx - 3, ty - 3, 6, 6);
-    }
+    // TARGET
+    double tx = toScreenX(courseConfig.getTargetX());
+    double ty = toScreenY(courseConfig.getTargetY());
+    double tr = (courseConfig.getTargetRadius() / courseConfig.getCourseWidth()) * terrainCanvas.getWidth();
+
+    gc.setStroke(Color.BLUE);
+    gc.setLineWidth(2);
+    gc.strokeOval(tx - tr, ty - tr, tr * 2, tr * 2);
+
+    gc.setFill(Color.BLUE);
+    gc.fillOval(tx - 3, ty - 3, 6, 6);
 }
+
+private double toScreenX(double x) {
+    return (x / courseConfig.getCourseWidth()) * terrainCanvas.getWidth();
+}
+
+private double toScreenY(double y) {
+    return terrainCanvas.getHeight() - (y / courseConfig.getCourseHeight()) * terrainCanvas.getHeight();
+}
+
+}
+
