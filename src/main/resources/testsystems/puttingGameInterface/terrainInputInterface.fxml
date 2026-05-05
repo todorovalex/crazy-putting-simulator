@@ -61,7 +61,8 @@
                 <Label fx:id="targetRadiusLabel" text="0.1" />
             </HBox>
         </VBox>
-      <Button mnemonicParsing="false" onAction="#handlePreview" text="Preview Terrain" />
+     <Button mnemonicParsing="false" onAction="#handlePreview" text="Preview Terrain" />
+     <Button mnemonicParsing="false" onAction="#handlePlay" text="Play" />
     </HBox>
 
    <!-- Terrain preview -->
