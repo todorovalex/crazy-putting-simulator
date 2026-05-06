@@ -6,7 +6,18 @@ public class RaphtonNewton {
     private double startY;
     private double targetX; 
     private double targetY;
+    private double epsilon = 0.01; // for numerical slope calculation
+    private double maxIterations = 50; // max iterations for Newton-Raphson
+    private double tolerance = 0.1; // distance to hole considered "close enough"
 
+    /**
+     * Initializes the RaphtonNewton bot with the given simulator and positions.
+     * @param simulator the ShotSimulator to use for simulating shots
+     * @param startX the starting x position of the ball
+     * @param startY the starting y position of the ball    
+     * @param targetX the x position of the hole
+     * @param targetY the y position of the hole
+     */
     public RaphtonNewton(ShotSimulator simulator, double startX, double startY, double targetX, double targetY) {
         this.simulator = simulator;
         this.startX = startX;
@@ -15,9 +26,18 @@ public class RaphtonNewton {
         this.targetY = targetY;
     }
 
-    public double getErrorForStrength(double s) {
+
+    /**
+     * Calculates the distance from the hole for a given shot speed by simulating the shot and 
+     * measuring the final position relative to the target.
+     * 
+     * @param initialBallSpeed the speed of the shot to evaluate
+     */
+    public double getErrorForGivenSpeed(double initialBallSpeed) {
+
+        // Calculate the angle towards the hole
         double angle = Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
-        ShotInput shot = ShotInput.fromSpeedAndDirection(s, angle);
+        ShotInput shot = ShotInput.fromSpeedAndDirection(initialBallSpeed, angle);
         double[] initialState = shot.toInitialState(startX, startY);
         ShotSimulator.SimulationResult result = simulator.simulate(initialState);
         
@@ -30,18 +50,33 @@ public class RaphtonNewton {
         return distance;
     }
 
-    public double calculateSlope(double s) {
-        double epsilon = 0.01;
-        double error1 = getErrorForStrength(s);
-        double error2 = getErrorForStrength(s + epsilon);
+    /**
+     * Calculates the numerical slope of the error function at a given shot strength using a small epsilon for finite difference approximation.
+     * This is used in the Newton-Raphson method to find the optimal shot strength.
+     * 
+     * @param initialBallSpeed the strength of the shot to evaluate
+     */
+    public double calculateSlope(double initialBallSpeed) {
+        double epsilon = this.epsilon;
+        double error1 = getErrorForGivenSpeed(initialBallSpeed);
+        double error2 = getErrorForGivenSpeed(initialBallSpeed + epsilon);
         return (error2 - error1) / epsilon;
     }
+    
 
-    public ShotInput findBestShot(double startS) {
-        double s = startS;
-        for (int i = 0; i < 50; i++) {
-            double error = getErrorForStrength(s);
-            if (error < 0.1) break; //close enough
+    /**
+     * Uses the Newton-Raphson method to iteratively find the shot strength that minimizes the distance to the hole.
+     * Starts with an initial guess and updates it based on the error and slope until it conver
+     * ges to a solution within the specified tolerance or reaches the maximum number of iterations.
+     * 
+     * @param initialBallSpeed the initial strength of the shot to start the optimization from
+     * @return a ShotInput representing the best shot found
+     */
+    public ShotInput findBestShot(double initialBallSpeed) {
+        double s = initialBallSpeed;
+        for (int i = 0; i < maxIterations; i++) {
+            double error = getErrorForGivenSpeed(s);
+            if (error < tolerance) break; //close enough
 
             double slope = calculateSlope(s);
             if (slope == 0) break;
@@ -51,5 +86,14 @@ public class RaphtonNewton {
        s = Math.max(0.1, Math.min(s, 5.0));
        double angle = Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
        return ShotInput.fromSpeedAndDirection(s, angle);
+    }
+
+    public static void main(String[] args) {
+        // Example usage:
+        Terrain terrain = new FlatTerrain();
+        ShotSimulator simulator = new ShotSimulator(terrain, 0.1, 0.2, 10, 0, 0.5);
+        RaphtonNewton bot = new RaphtonNewton(simulator, 0, 0, 10, 0);
+        ShotInput bestShot = bot.findBestShot(2.5);
+        System.out.println("Best shot: speed=" + bestShot.getSpeed() + " m/s, direction=" + bestShot.getDirectionDegrees() + " degrees");
     }
 }
