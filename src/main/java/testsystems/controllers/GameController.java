@@ -13,6 +13,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
 import testsystems.ode.input.CourseConfig;
+import testsystems.ode.physicsEngine.Obstacle;
 import testsystems.ode.physicsEngine.RaphtonNewton;
 import testsystems.ode.physicsEngine.RuleBasedBot;
 import testsystems.ode.physicsEngine.ShotInput;
@@ -79,7 +80,7 @@ public class GameController {
     double[] initialState = shot.toInitialState(ballX, ballY);
 
     ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
-        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius());
+        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius(), config.getObstacles());
 
     ShotSimulator.SimulationResult result = simulator.simulate(initialState);
     shots++;
@@ -93,7 +94,7 @@ public class GameController {
     @FXML
     private void handlePlayBot() {
     ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
-        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius());
+        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius(), config.getObstacles());
     RuleBasedBot bot = new RuleBasedBot(simulator, ballX, ballY,
         config.getTargetX(), config.getTargetY());
     ShotInput bestShot = bot.tryShotsFindBest();
@@ -109,7 +110,7 @@ public class GameController {
     @FXML
     private void handlePlayMLBot() {
     ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
-        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius());
+        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius(), config.getObstacles());
     RaphtonNewton mlBot = new RaphtonNewton(simulator, ballX, ballY,
         config.getTargetX(), config.getTargetY());
     ShotInput bestShot = mlBot.findBestShot(2.5);
@@ -126,7 +127,7 @@ public class GameController {
 
     double[] initialState = shot.toInitialState(ballX, ballY);
     ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
-        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius());
+        config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius(), config.getObstacles());
     ShotSimulator.SimulationResult result = simulator.simulate(initialState);
     shots++;
     updateLabels();
@@ -166,12 +167,13 @@ public class GameController {
 
     // DRAWS THE WHOLE GAME
     private void drawGame() {
-        GraphicsContext gc = gameCanvas.getGraphicsContext2D();
+    GraphicsContext gc = gameCanvas.getGraphicsContext2D();
 
-        clearCanvas(gc);
-        drawTarget(gc);
-        drawBall(gc, ballX, ballY);
-        drawArrow(gc);
+    clearCanvas(gc);
+    drawObstacles(gc);
+    drawTarget(gc);
+    drawBall(gc, ballX, ballY);
+    drawArrow(gc);
     }
 
     // CLEARS THE CANVAS AND DRAWS BACKGROUND
@@ -297,10 +299,39 @@ public class GameController {
         GraphicsContext gc = gameCanvas.getGraphicsContext2D();
 
         clearCanvas(gc);
+        drawObstacles(gc);
         drawTarget(gc);
         drawTrajectory(gc, trajectory, trailEnd);
         drawBall(gc, currentPosition[0], currentPosition[1]);
     }
+
+    private void drawObstacles(GraphicsContext gc) {
+    for (Obstacle obstacle : config.getObstacles()) {
+        drawObstacle(gc, obstacle);
+    }
+   }
+
+    private void drawObstacle(GraphicsContext gc, Obstacle obstacle) {
+    double x = toScreenX(obstacle.getCenterX());
+    double y = toScreenY(obstacle.getCenterY());
+
+    double w = (obstacle.getWidth() / WORLD_WIDTH) * gameCanvas.getWidth();
+    double h = (obstacle.getHeight() / WORLD_HEIGHT) * gameCanvas.getHeight();
+
+    if (obstacle.getType() == Obstacle.Type.Wall) {
+    gc.setFill(Color.rgb(105, 61, 16));
+    } else if (obstacle.getType() == Obstacle.Type.Water) {
+    gc.setFill(Color.rgb(0, 191, 255));
+    } else {
+    gc.setFill(Color.rgb(222, 189, 41));
+    }
+
+    gc.fillRect(x - w / 2, y - h / 2, w, h);
+
+    gc.setStroke(Color.BLACK);
+    gc.setLineWidth(1);
+    gc.strokeRect(x - w / 2, y - h / 2, w, h);
+}
 
     // DRAWS THE YELLOW TRAJECTORY LINE
     private void drawTrajectory(GraphicsContext gc, List<double[]> trajectory, int trailEnd) {

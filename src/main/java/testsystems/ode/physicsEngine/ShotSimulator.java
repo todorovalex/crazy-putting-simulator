@@ -15,6 +15,7 @@ public class ShotSimulator {
     private final double targetX;
     private final double targetY;
     private final double targetRadius;
+    private final List<Obstacle> obstacles;
     private final double maxTime = 30.0; // seconds
 
     public enum Result { STOPPED, IN_WATER, IN_HOLE, TIMEOUT }
@@ -56,13 +57,14 @@ public class ShotSimulator {
         }
     }
 
-    public ShotSimulator(Terrain terrain, double muK, double muS, double targetX, double targetY, double targetRadius) {
+    public ShotSimulator(Terrain terrain, double muK, double muS, double targetX, double targetY, double targetRadius, List<Obstacle> obstacles) {
         this.terrain = terrain;
         this.muK = muK;
         this.muS = muS;
         this.targetX = targetX;
         this.targetY = targetY;
         this.targetRadius = targetRadius;
+        this.obstacles = obstacles;
     }
 
    
@@ -88,6 +90,38 @@ public class ShotSimulator {
             double vy = state[3];
             double speed = Math.sqrt(vx * vx + vy * vy);
             double h = terrain.height(x, y);
+
+            for (Obstacle obstacle : obstacles) {
+                if (!obstacle.contains(x, y)) {
+                continue;
+             }
+
+                if (obstacle.getType() == Obstacle.Type.Water) {
+                result = Result.IN_WATER;
+                penalties++;
+                break;
+            }
+
+                if (obstacle.getType() == Obstacle.Type.Wall) {
+                CollisionHandler.handleObstacleCollision(state, obstacle);
+                x = state[0];
+                y = state[1];
+                vx = state[2];
+                vy = state[3];
+                speed = Math.sqrt(vx * vx + vy * vy);
+            }
+
+                if (obstacle.getType() == Obstacle.Type.Sand) {
+                state[2] *= 0.96;
+                state[3] *= 0.96;
+                vx = state[2];
+                vy = state[3];
+                speed = Math.sqrt(vx * vx + vy * vy);
+            }
+        }
+        if (result == Result.IN_WATER) {
+        break;
+        }
             // Check for water
             if (h < 0) {
                 result = Result.IN_WATER;

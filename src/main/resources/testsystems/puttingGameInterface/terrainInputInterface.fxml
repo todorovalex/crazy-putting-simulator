@@ -16,7 +16,7 @@
     <HBox alignment="BOTTOM_LEFT" spacing="20">
 
         <VBox alignment="TOP_LEFT" spacing="10">
-            <Label styleClass="input-label" text="Terrain LandScape" />
+            <Label styleClass="input-label" text="Terrain" />
             <ComboBox fx:id="heightFunctionCombo" onAction="#handleTerrainTypeChange" promptText="Select a landscape type" styleClass="input-field">
                 <items>
                     <FXCollections fx:factory="observableArrayList">
@@ -61,12 +61,54 @@
                 <Label fx:id="targetRadiusLabel" text="0.1" />
             </HBox>
         </VBox>
-     <Button mnemonicParsing="false" onAction="#handlePreview" text="Preview Terrain" />
-     <Button mnemonicParsing="false" onAction="#handlePlay" text="Play" />
+        <VBox alignment="TOP_CENTER" spacing="10">
+        <Button mnemonicParsing="false" onAction="#handlePlay" text="Play"
+            prefWidth="140" prefHeight="60"
+            style="-fx-background-color: #7739ad; -fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;" />
+        </VBox>
     </HBox>
 
    <!-- Terrain preview -->
     <HBox alignment="TOP_LEFT" spacing="20">
       <Canvas fx:id="terrainCanvas" id="canvas-id" height="600.0" width="1020.0" />
+      <VBox alignment="TOP_LEFT" spacing="10">
+        <Label styleClass="input-label" text="Obstacle Type" />
+        <ComboBox fx:id="obstacleTypeCombo" promptText="Select type">
+            <items>
+                <FXCollections fx:factory="observableArrayList">
+                    <String fx:value="Wall" />
+                    <String fx:value="Water" />
+                    <String fx:value="Sand" />
+                </FXCollections>
+            </items>
+        </ComboBox>
+
+    <Label styleClass="input-label" text="Obstacle X" />
+    <HBox spacing="10">
+        <Slider fx:id="obstacleXSlider" min="0" max="20" value="10" blockIncrement="0.1" />
+        <Label fx:id="obstacleXLabel" text="10.0" />
+    </HBox>
+
+    <Label styleClass="input-label" text="Obstacle Y" />
+    <HBox spacing="10">
+        <Slider fx:id="obstacleYSlider" min="0" max="20" value="10" blockIncrement="0.1" />
+        <Label fx:id="obstacleYLabel" text="10.0" />
+    </HBox>
+
+    <Label styleClass="input-label" text="Obstacle Width" />
+    <HBox spacing="10">
+        <Slider fx:id="obstacleWidthSlider" min="0.2" max="8" value="2" blockIncrement="0.1" />
+        <Label fx:id="obstacleWidthLabel" text="2.0" />
+    </HBox>
+
+    <Label styleClass="input-label" text="Obstacle Height" />
+    <HBox spacing="10">
+        <Slider fx:id="obstacleHeightSlider" min="0.2" max="8" value="2" blockIncrement="0.1" />
+        <Label fx:id="obstacleHeightLabel" text="2.0" />
+    </HBox>
+
+         <Button onAction="#handleAddObstacle" text="Add Obstacle" />
+         <Button onAction="#handleClearObstacles" text="Clear Obstacles" />
+      </VBox>
     </HBox>
 </VBox>

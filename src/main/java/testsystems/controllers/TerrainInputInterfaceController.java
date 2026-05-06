@@ -11,6 +11,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import testsystems.ode.input.CourseConfig;
+import testsystems.ode.physicsEngine.Obstacle;
 import testsystems.ode.physicsEngine.PredefinedTerrain;
 import testsystems.ode.physicsEngine.Terrain;
 
@@ -28,6 +29,15 @@ public class TerrainInputInterfaceController {
     @FXML private Label targetPositionLabelX;
     @FXML private Label targetPositionLabelY;
     @FXML private Label targetRadiusLabel;
+    @FXML private ComboBox<String> obstacleTypeCombo;
+    @FXML private Slider obstacleXSlider;
+    @FXML private Slider obstacleYSlider;
+    @FXML private Slider obstacleWidthSlider;
+    @FXML private Slider obstacleHeightSlider;
+    @FXML private Label obstacleXLabel;
+    @FXML private Label obstacleYLabel;
+    @FXML private Label obstacleWidthLabel;
+    @FXML private Label obstacleHeightLabel;
 
     private Terrain currentTerrain;
     private CourseConfig courseConfig = new CourseConfig();
@@ -63,10 +73,40 @@ public class TerrainInputInterfaceController {
             handlePreview();
         });
 
+        obstacleTypeCombo.setValue("Wall");
+
+        obstacleXSlider.valueProperty().addListener((obs, old, nw) -> { 
+            obstacleXLabel.setText(String.format("%.2f", nw.doubleValue()));
+            renderTerrain();
+        });
+
+        obstacleYSlider.valueProperty().addListener((obs, old, nw) -> {
+            obstacleYLabel.setText(String.format("%.2f", nw.doubleValue()));
+            renderTerrain();
+        });
+
+        obstacleWidthSlider.valueProperty().addListener((obs, old, nw) -> {
+            obstacleWidthLabel.setText(String.format("%.2f", nw.doubleValue()));
+            renderTerrain();
+        });
+
+        obstacleHeightSlider.valueProperty().addListener((obs, old, nw) -> {
+            obstacleHeightLabel.setText(String.format("%.2f", nw.doubleValue()));
+            renderTerrain();
+        });
+
+        obstacleTypeCombo.valueProperty().addListener((obs, old, nw) -> {
+        renderTerrain();
+        });
+
+        courseConfig.clearObstacles();
+        addBorderWalls();
+
         heightFunctionCombo.setValue("Flat");
         updateTerrain();
         handlePreview();
-    }
+
+     }
 
     @FXML
     private void handleTerrainTypeChange() {
@@ -89,8 +129,8 @@ public class TerrainInputInterfaceController {
         }
     }
 
-    @FXML
-private void handlePlay() {
+   @FXML
+    private void handlePlay() {
     try {
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("/testsystems/puttingGameInterface/gameInterface.fxml")
@@ -103,7 +143,7 @@ private void handlePlay() {
     } catch (Exception e) {
         e.printStackTrace();
     }
-}
+    }
 
     @FXML
     private void handleCanvasClick(MouseEvent event) {
@@ -153,11 +193,103 @@ private void handlePlay() {
     gc.clearRect(0, 0, cw, ch);
 
     // BACKGROUND
-    gc.setFill(Color.MEDIUMSEAGREEN);
-    gc.fillRect(0, 0, cw, ch);
+   gc.setFill(Color.MEDIUMSEAGREEN);
+   gc.fillRect(0, 0, cw, ch);
 
-    drawOverlays(gc);
-}
+   drawObstacles(gc);
+   drawPreviewObstacle(gc);
+   drawOverlays(gc);
+   }
+
+   private void drawObstacles(GraphicsContext gc) {
+    for (Obstacle obstacle : courseConfig.getObstacles()) {
+        drawObstacle(gc, obstacle);
+    }
+    }
+
+    private void drawObstacle(GraphicsContext gc, Obstacle obstacle) {
+    double x = toScreenX(obstacle.getCenterX());
+    double y = toScreenY(obstacle.getCenterY());
+
+    double w = (obstacle.getWidth() / courseConfig.getCourseWidth()) * terrainCanvas.getWidth();
+    double h = (obstacle.getHeight() / courseConfig.getCourseHeight()) * terrainCanvas.getHeight();
+
+   if (obstacle.getType() == Obstacle.Type.Wall) {
+    gc.setFill(Color.rgb(105, 61, 16));
+    } else if (obstacle.getType() == Obstacle.Type.Water) {
+    gc.setFill(Color.rgb(0, 191, 255));
+    } else {
+    gc.setFill(Color.rgb(222, 189, 41));
+    }
+    gc.fillRect(x - w / 2, y - h / 2, w, h);
+
+    gc.setStroke(Color.BLACK);
+    gc.setLineWidth(1);
+    gc.strokeRect(x - w / 2, y - h / 2, w, h);
+    }
+
+    private void drawPreviewObstacle(GraphicsContext gc) {
+    if (obstacleTypeCombo == null || obstacleTypeCombo.getValue() == null) {
+        return;
+    }
+
+    double x = toScreenX(obstacleXSlider.getValue());
+    double y = toScreenY(obstacleYSlider.getValue());
+
+    double w = (obstacleWidthSlider.getValue() / courseConfig.getCourseWidth()) * terrainCanvas.getWidth();
+    double h = (obstacleHeightSlider.getValue() / courseConfig.getCourseHeight()) * terrainCanvas.getHeight();
+
+    String type = obstacleTypeCombo.getValue();
+
+    if (type.equals("Wall")) {
+        gc.setFill(Color.rgb(80, 80, 80, 0.4));
+    } else if (type.equals("Water")) {
+        gc.setFill(Color.rgb(0, 191, 255, 0.4));
+    } else {
+        gc.setFill(Color.rgb(244, 164, 96, 0.4));
+    }
+
+    gc.fillRect(x - w / 2, y - h / 2, w, h);
+
+    gc.setStroke(Color.BLACK);
+    gc.setLineWidth(2);
+    gc.strokeRect(x - w / 2, y - h / 2, w, h);
+    }
+
+    @FXML
+    private void handleAddObstacle() {
+    String type = obstacleTypeCombo.getValue();
+
+    double x = obstacleXSlider.getValue();
+    double y = obstacleYSlider.getValue();
+    double width = obstacleWidthSlider.getValue();
+    double height = obstacleHeightSlider.getValue();
+
+    if (type == null) {
+        return;
+    }
+
+    switch (type) {
+        case "Wall":
+            courseConfig.addWall(x, y, width, height);
+            break;
+        case "Water":
+            courseConfig.addWater(x, y, width, height);
+            break;
+        case "Sand":
+            courseConfig.addSand(x, y, width, height, 0.20, 0.30);
+            break;
+    }
+
+    renderTerrain();
+    }
+
+    @FXML
+    private void handleClearObstacles() {
+    courseConfig.clearObstacles();
+    renderTerrain();
+    }
+
     public Color getColorForHeight(double h) {
         // Clamp height to [-10, 10]
 
@@ -246,15 +378,30 @@ private void handlePlay() {
 
     gc.setFill(Color.BLUE);
     gc.fillOval(tx - 3, ty - 3, 6, 6);
-}
+    }
 
-private double toScreenX(double x) {
+    private double toScreenX(double x) {
     return (x / courseConfig.getCourseWidth()) * terrainCanvas.getWidth();
-}
+    }
 
-private double toScreenY(double y) {
+    private double toScreenY(double y) {
     return terrainCanvas.getHeight() - (y / courseConfig.getCourseHeight()) * terrainCanvas.getHeight();
-}
+    }
 
-}
+    private void addBorderWalls() {
+    double thickness = 0.4;
+
+    // BOTTOM
+    courseConfig.addWall(10.0, 0.0, 20.0, thickness);
+
+    // TOP
+    courseConfig.addWall(10.0, 20.0, 20.0, thickness);
+
+    // LEFT
+    courseConfig.addWall(0.0, 10.0, thickness, 20.0);
+
+    // RIGHT
+    courseConfig.addWall(20.0, 10.0, thickness, 20.0);
+    }
+    }
 
