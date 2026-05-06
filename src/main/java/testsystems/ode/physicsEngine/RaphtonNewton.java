@@ -90,7 +90,7 @@ public class RaphtonNewton {
 
     public static void main(String[] args) {
         // Example usage:
-        Terrain terrain = new FlatTerrain();
+        Terrain terrain =PredefinedTerrain.fromName("flat");
         ShotSimulator simulator = new ShotSimulator(terrain, 0.1, 0.2, 10, 0, 0.5);
         RaphtonNewton bot = new RaphtonNewton(simulator, 0, 0, 10, 0);
         ShotInput bestShot = bot.findBestShot(2.5);

@@ -21,7 +21,7 @@ public class RuleBasedBot {
      * @param targetX the x position of the hole
      * @param targetY the y position of the hole
 
-     */
+    */
     public RuleBasedBot(ShotSimulator simulator, double startX, double startY,
                         double targetX, double targetY) 
     {
