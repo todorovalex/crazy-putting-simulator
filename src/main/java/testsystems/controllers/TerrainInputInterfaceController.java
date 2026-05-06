@@ -145,19 +145,31 @@ private void handlePlay() {
     private void renderTerrain() {
     if (currentTerrain == null) return;
 
-    double cw = terrainCanvas.getWidth();
-    double ch = terrainCanvas.getHeight();
+        double cw = terrainCanvas.getWidth();
+        double ch = terrainCanvas.getHeight();
 
-    GraphicsContext gc = terrainCanvas.getGraphicsContext2D();
+        GraphicsContext gc = terrainCanvas.getGraphicsContext2D();
 
-    gc.clearRect(0, 0, cw, ch);
+        gc.clearRect(0, 0, cw, ch);
 
-    // BACKGROUND
-    gc.setFill(Color.MEDIUMSEAGREEN);
-    gc.fillRect(0, 0, cw, ch);
+        // BACKGROUND
+        gc.setFill(Color.MEDIUMSEAGREEN);
+        gc.fillRect(0, 0, cw, ch);
+        // TERRAIN
+        int gridSize = 5; // Adjust for performance/detail
+        for (int x = 0; x < cw; x += gridSize) {
+            for (int y = 0; y < ch; y += gridSize) {
+                double worldX = (x / cw) * courseConfig.getCourseWidth();
+                double worldY = ((ch - y) / ch) * courseConfig.getCourseHeight();
+                double height = currentTerrain.height(worldX, worldY);
+                gc.setFill(getColorForHeight(height));
+                gc.fillRect(x, y, gridSize, gridSize);
+            }
+        }
+        // OVERLAYS
 
-    drawOverlays(gc);
-}
+        drawOverlays(gc);
+    }
     public Color getColorForHeight(double h) {
         // Clamp height to [-10, 10]
 
