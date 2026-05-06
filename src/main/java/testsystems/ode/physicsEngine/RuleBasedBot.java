@@ -12,7 +12,16 @@ public class RuleBasedBot {
     private static final int ANGLE_STEPS= 72;   //360(degrees of a circle) / 5 (degrees diference of shots) = 72 so 72 angles we'll try
     private static final int SPEED_STEPS= 10;   // 10 speeds from slower to faster to try
     private static final double MAX_SPEED= 5.0;
-     
+    
+    /**
+     * Initializes the RuleBasedBot with the given ShotSimulator and positions.
+     * @param simulator the ShotSimulator to use for simulating shots
+     * @param startX the starting x position of the ball
+     * @param startY the starting y position of the ball
+     * @param targetX the x position of the hole
+     * @param targetY the y position of the hole
+
+     */
     public RuleBasedBot(ShotSimulator simulator, double startX, double startY,
                         double targetX, double targetY) 
     {
@@ -23,6 +32,9 @@ public class RuleBasedBot {
         this.targetY= targetY;
     }
 
+    /**
+     * Tries a range of shot angles and speeds to find the one that gets closest to the hole.
+     */
     public ShotInput tryShotsFindBest() 
     {
         //double startang;
@@ -53,6 +65,11 @@ public class RuleBasedBot {
         return bestShot;
     }
 
+    /**
+     * Calculates a score for a given simulation result based on how close the final position is to the hole.
+     * A score of 0 means the ball is in the hole, and higher scores indicate greater distance from the hole. 
+     * This is used to evaluate and compare different shots.
+     */
     private double scorerez(ShotSimulator.SimulationResult result) 
     {
         if (result.result==ShotSimulator.Result.IN_HOLE)
