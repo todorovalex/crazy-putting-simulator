@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
+import testsystems.controllers.GameController;
 import testsystems.ode.input.CourseConfig;
 import testsystems.ode.physicsEngine.PredefinedTerrain;
 import testsystems.ode.physicsEngine.Terrain;
@@ -152,9 +153,6 @@ private void handlePlay() {
 
         gc.clearRect(0, 0, cw, ch);
 
-        // BACKGROUND
-        gc.setFill(Color.MEDIUMSEAGREEN);
-        gc.fillRect(0, 0, cw, ch);
         // TERRAIN
         int gridSize = 5; // Adjust for performance/detail
         for (int x = 0; x < cw; x += gridSize) {
@@ -269,4 +267,3 @@ private double toScreenY(double y) {
 }
 
 }
-

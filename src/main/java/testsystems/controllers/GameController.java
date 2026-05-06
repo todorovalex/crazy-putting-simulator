@@ -183,6 +183,85 @@ public class GameController {
 
         gc.setFill(Color.MEDIUMSEAGREEN);
         gc.fillRect(0, 0, w, h);
+
+        for (int x = 0; x < w; x += 5) {
+            for (int y = 0; y < h; y += 5) {
+                double worldX = (x / w) * WORLD_WIDTH;
+                double worldY = ((h - y) / h) * WORLD_HEIGHT;
+                double height = terrain.height(worldX, worldY);
+                gc.setFill(getColorForHeight(height));
+                gc.fillRect(x, y, 5, 5);
+            }
+        }
+    }
+
+    public Color getColorForHeight(double h) {
+        // Clamp height to [-10, 10]
+
+        if (Double.isNaN(h) || Double.isInfinite(h) || h < -10 || h > 10) {
+            return Color.GRAY; // Invalid height
+        }
+
+
+        double hNorm = Math.max(-10, Math.min(10, h));
+
+
+        // negative heights water
+        if (hNorm < 0) {
+            // Normalize [-10, 0] → [1, 0]
+            double t = -hNorm / 10.0;
+
+            // Sky blue (135,206,235) → Deep blue (0,0,139)
+            int r = (int) ((1 - t) * 135 + t * 0);
+            int g = (int) ((1 - t) * 206 + t * 0);
+            int b = (int) ((1 - t) * 235 + t * 139);
+
+            return Color.rgb(r, g, b);
+        }
+
+        //positive heights land
+
+        // 0 → 3 : Light green (144,238,144) → Medium green (34,139,34)
+        if (hNorm < 3) {
+            double t = hNorm / 3.0;
+
+            int r = (int) ((1 - t) * 144 + t * 34);
+            int g = (int) ((1 - t) * 238 + t * 139);
+            int b = (int) ((1 - t) * 144 + t * 34);
+
+            return Color.rgb(r, g, b);
+        }
+
+        // 3 → 6 : Medium green -> Yellow
+        if (hNorm < 6) {
+            double t = (hNorm - 3) / 3.0;
+
+            int r = (int) ((1 - t) * 34 + t * 255);
+            int g = (int) ((1 - t) * 139 + t * 255);
+            int b = (int) ((1 - t) * 34 + t * 0);
+
+            return Color.rgb(r, g, b);
+        }
+
+        // 6 → 8 : Yellow -> Brown
+        if (hNorm < 8) {
+            double t = (hNorm - 6) / 2.0;
+
+            int r = (int) ((1 - t) * 255 + t * 139);
+            int g = (int) ((1 - t) * 255 + t * 69);
+            int b = (int) ((1 - t) * 0 + t * 19);
+
+            return Color.rgb(r, g, b);
+        }
+
+        // 8 -> 10 : Brown -> White (mountain peaks)
+        double t = (hNorm - 8) / 2.0;
+
+        int r = (int) ((1 - t) * 139 + t * 255);
+        int g = (int) ((1 - t) * 69 + t * 255);
+        int b = (int) ((1 - t) * 19 + t * 255);
+
+        return Color.rgb(r, g, b);
     }
 
     // DRAWS THE AIMING ARROW
