@@ -3,6 +3,8 @@ package testsystems.ode.input;
 import java.util.ArrayList;
 import java.util.List;
 
+import testsystems.ode.physicsEngine.Obstacle;
+
 public class CourseConfig {
 
     //height profile
@@ -29,7 +31,7 @@ public class CourseConfig {
     private double maxSpeed = 5.0;
 
     //obstacles: each one is {x, y, radius, type} where type 0=tree, 1=sand pit
-    private List<double[]> obstacles = new ArrayList<>();
+    private List<Obstacle> obstacles = new ArrayList<>();
 
 
     //default constructor (values from the project manual test course)
@@ -45,13 +47,17 @@ public class CourseConfig {
     }
 
     //obstacle management
-    public void addTree(double x, double y, double radius) {
-        obstacles.add(new double[]{x, y, radius, 0});
+    public void addWall(double centerX, double centerY, double width, double height) {
+    obstacles.add(new Obstacle(Obstacle.Type.Wall, centerX, centerY, width, height));
     }
 
-    public void addSandPit(double x, double y, double radius) {
-        obstacles.add(new double[]{x, y, radius, 1});
+    public void addWater(double centerX, double centerY, double width, double height) {
+    obstacles.add(new Obstacle(Obstacle.Type.Water, centerX, centerY, width, height));
     }
+
+    public void addSand(double centerX, double centerY, double width, double height, double muK, double muS) {
+    obstacles.add(new Obstacle(centerX, centerY, width, height, muK, muS));
+    }       
 
     public void clearObstacles() {
         obstacles.clear();
@@ -92,5 +98,5 @@ public class CourseConfig {
 
     public double getMaxSpeed() { return maxSpeed; }
 
-    public List<double[]> getObstacles() { return obstacles; }
+    public List<Obstacle> getObstacles() { return obstacles; }
 }
