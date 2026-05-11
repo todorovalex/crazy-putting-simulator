@@ -57,6 +57,9 @@ public class ShotSimulator {
         }
     }
 
+    public ShotSimulator(Terrain terrain, double muK, double muS, double targetX, double targetY, double targetRadius) {
+        this(terrain, muK, muS, targetX, targetY, targetRadius, new ArrayList<>());
+    }
     public ShotSimulator(Terrain terrain, double muK, double muS, double targetX, double targetY, double targetRadius, List<Obstacle> obstacles) {
         this.terrain = terrain;
         this.muK = muK;
