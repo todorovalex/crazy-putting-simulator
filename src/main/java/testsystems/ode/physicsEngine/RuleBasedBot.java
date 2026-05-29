@@ -5,8 +5,8 @@ public class RuleBasedBot implements BotInterface{
     private final ShotSimulator simulator;
     private final double targetX;
     private final double targetY;
-    private final double startX;
-    private final double startY;
+    private double startX;
+    private double startY;
 
     
     private static final int ANGLE_STEPS= 72;   //360(degrees of a circle) / 5 (degrees diference of shots) = 72 so 72 angles we'll try
@@ -31,6 +31,13 @@ public class RuleBasedBot implements BotInterface{
         this.targetY= targetY;
     }
 
+    /**
+    * Updates the ball position and returns the best shot via grid search
+    *
+    * @param startX current x position of the ball
+    * @param startY current y position of the ball
+    * @return ShotInput with the recommended speed and direction
+    */
     @Override
     public ShotInput findBestShot(double startX, double startY) {
         this.startX = startX;
