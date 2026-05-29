@@ -1,6 +1,6 @@
 package testsystems.ode.physicsEngine;
 
-public class RuleBasedBot {
+public class RuleBasedBot implements BotInterface{
 
     private final ShotSimulator simulator;
     private final double targetX;
@@ -22,14 +22,20 @@ public class RuleBasedBot {
      * @param targetY the y position of the hole
 
     */
-    public RuleBasedBot(ShotSimulator simulator, double startX, double startY,
-                        double targetX, double targetY) 
+    public RuleBasedBot(ShotSimulator simulator, double startX, double startY, double targetX, double targetY) 
     {
         this.simulator= simulator;
         this.startX= startX;
         this.startY= startY;
         this.targetX= targetX;
         this.targetY= targetY;
+    }
+
+    @Override
+    public ShotInput findBestShot(double startX, double startY) {
+        this.startX = startX;
+        this.startY = startY;
+        return tryShotsFindBest();
     }
 
     /**
