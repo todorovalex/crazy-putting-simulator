@@ -63,6 +63,14 @@ public class RaphtonNewton implements BotInterface {
         return (error2 - error1) / epsilon;
     }
     
+    /**
+    * Finds the best shot from the given position using the Newton-Raphson method.
+    * Computes an initial speed guess based on distance to target, then iteratively refines it by minimizing the error (distance from hole at rest).
+    *
+    * @param startX current x position of the ball
+    * @param startY current y position of the ball
+    * @return ShotInput with the recommended speed and direction
+    */
     @Override
     public ShotInput findBestShot(double startX, double startY) {
         this.startX = startX;
