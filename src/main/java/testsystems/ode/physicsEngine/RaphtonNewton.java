@@ -1,6 +1,6 @@
 package testsystems.ode.physicsEngine;
 
-public class RaphtonNewton {
+public class RaphtonNewton implements BotInterface {
     private ShotSimulator simulator;
     private double startX;
     private double startY;
@@ -63,6 +63,21 @@ public class RaphtonNewton {
         return (error2 - error1) / epsilon;
     }
     
+    /**
+    * Finds the best shot from the given position using the Newton-Raphson method.
+    * Computes an initial speed guess based on distance to target, then iteratively refines it by minimizing the error (distance from hole at rest).
+    *
+    * @param startX current x position of the ball
+    * @param startY current y position of the ball
+    * @return ShotInput with the recommended speed and direction
+    */
+    @Override
+    public ShotInput findBestShot(double startX, double startY) {
+        this.startX = startX;
+        this.startY = startY;
+        double initialGuess = Math.sqrt(Math.pow(targetX - startX, 2) + Math.pow(targetY - startY, 2)) / 3.0; 
+        return findBestShotFromSpeed(initialGuess);
+    }
 
     /**
      * Uses the Newton-Raphson method to iteratively find the shot strength that minimizes the distance to the hole.
@@ -72,7 +87,7 @@ public class RaphtonNewton {
      * @param initialBallSpeed the initial strength of the shot to start the optimization from
      * @return a ShotInput representing the best shot found
      */
-    public ShotInput findBestShot(double initialBallSpeed) {
+    public ShotInput findBestShotFromSpeed(double initialBallSpeed) {
         double s = initialBallSpeed;
         for (int i = 0; i < maxIterations; i++) {
             double error = getErrorForGivenSpeed(s);
