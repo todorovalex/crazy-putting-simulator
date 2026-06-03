@@ -108,7 +108,7 @@ public class RaphtonNewton implements BotInterface {
         Terrain terrain =PredefinedTerrain.fromName("flat");
         ShotSimulator simulator = new ShotSimulator(terrain, 0.1, 0.2, 10, 0, 0.5);
         RaphtonNewton bot = new RaphtonNewton(simulator, 0, 0, 10, 0);
-        ShotInput bestShot = bot.findBestShot(0,0);
+        ShotInput bestShot = bot.findBestShot(2.5);
         System.out.println("Best shot: speed=" + bestShot.getSpeed() + " m/s, direction=" + bestShot.getDirectionDegrees() + " degrees");
     }
 }
