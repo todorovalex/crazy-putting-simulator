@@ -18,7 +18,6 @@ public class BotComparisonTester {
     private static final double TARGET_RADIUS = 0.5;
     private static final double HOLE_SUCCESS_DISTANCE = 0.5;
     private List<TestResult> results = new ArrayList<>();
-    public boolean inWater;
 
     /**
      * Represents a single test scenario result
@@ -102,10 +101,10 @@ public class BotComparisonTester {
         scenarios.add(new TestScenario("Hill Medium", "hill", 2.0, 2.0, 12.0, 12.0, 0.1, 0.15, false));
 
         // Scenario 6: Valley terrain, short distance with slope
-        scenarios.add(new TestScenario("Valley Short", "valley", 2.0, 10.0, 18.0, 10.0, 0.1, 0.15, false));
+        scenarios.add(new TestScenario("Valley Short", "valley", 2.0, 15.0, 18.0, 15.0, 0.1, 0.15, false));
 
         // Scenario 7: Valley terrain, medium distance
-        scenarios.add(new TestScenario("Valley Medium", "valley", 2.0, 10.0, 12.0, 10.0, 0.1, 0.15, false));
+        scenarios.add(new TestScenario("Valley Medium", "valley", 2.0, 15.0, 12.0, 15.0, 0.1, 0.15, false));
 
         // Scenario 8: Saddle terrain (challenging angles)
         if (isTerrainAvailable("saddle")) {
