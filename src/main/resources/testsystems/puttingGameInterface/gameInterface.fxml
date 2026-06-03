@@ -32,6 +32,7 @@
         <Label fx:id="shotCountLabel" text="Shots: 0" />
         <Button onAction="#handlePlayBot" text="Rule-Based Bot" style="-fx-margin-left: auto;" />
         <Button onAction="#handlePlayMLBot" text="ML Bot" />
+        <Button onAction="#handlePlayHybridBot" text="ML + Newton-Raphson Bot" />
     </HBox>
 
     <HBox alignment="TOP_LEFT" spacing="20">

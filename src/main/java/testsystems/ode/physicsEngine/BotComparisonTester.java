@@ -18,6 +18,7 @@ public class BotComparisonTester {
     private static final double TARGET_RADIUS = 0.5;
     private static final double HOLE_SUCCESS_DISTANCE = 0.5;
     private List<TestResult> results = new ArrayList<>();
+    public boolean inWater;
 
     /**
      * Represents a single test scenario result
@@ -63,6 +64,12 @@ public class BotComparisonTester {
             // Test RaphtonNewton
             testRaphtonNewton(scenario);
 
+            // Test HillClimbingBot
+            testHillClimbingBot(scenario);
+
+            // Test HybritBot
+            testHybridBot(scenario);
+
             System.out.println();
         }
 
@@ -80,30 +87,32 @@ public class BotComparisonTester {
         List<TestScenario> scenarios = new ArrayList<>();
 
         // Scenario 1: Flat terrain, short distance (easy)
-        scenarios.add(new TestScenario("Flat Short", "flat", 2.0, 2.0, 5.0, 2.0, 0.1, 0.15));
+        scenarios.add(new TestScenario("Flat Short", "flat", 2.0, 2.0, 5.0, 2.0, 0.1, 0.15, false));
 
         // Scenario 2: Flat terrain, medium distance
-        scenarios.add(new TestScenario("Flat Medium", "flat", 2.0, 2.0, 12.0, 2.0, 0.1, 0.15));
+        scenarios.add(new TestScenario("Flat Medium", "flat", 2.0, 2.0, 12.0, 2.0, 0.1, 0.15, false));
 
         // Scenario 3: Flat terrain, long distance
-        scenarios.add(new TestScenario("Flat Long", "flat", 2.0, 2.0, 18.0, 18.0, 0.1, 0.15));
+        scenarios.add(new TestScenario("Flat Long", "flat", 2.0, 2.0, 10.0, 10.0, 0.1, 0.15, false));
 
         // Scenario 4: Hill terrain, short distance
-        scenarios.add(new TestScenario("Hill Short", "hill", 2.0, 2.0, 5.0, 5.0, 0.1, 0.15));
+        scenarios.add(new TestScenario("Hill Short", "hill", 2.0, 2.0, 5.0, 5.0, 0.1, 0.15, false));
 
         // Scenario 5: Hill terrain, medium distance
-        scenarios.add(new TestScenario("Hill Medium", "hill", 2.0, 2.0, 12.0, 12.0, 0.1, 0.15));
+        scenarios.add(new TestScenario("Hill Medium", "hill", 2.0, 2.0, 12.0, 12.0, 0.1, 0.15, false));
 
         // Scenario 6: Valley terrain, short distance with slope
-        scenarios.add(new TestScenario("Valley Short", "valley", 2.0, 10.0, 18.0, 10.0, 0.1, 0.15));
+        scenarios.add(new TestScenario("Valley Short", "valley", 2.0, 10.0, 18.0, 10.0, 0.1, 0.15, false));
 
         // Scenario 7: Valley terrain, medium distance
-        scenarios.add(new TestScenario("Valley Medium", "valley", 2.0, 10.0, 12.0, 10.0, 0.1, 0.15));
+        scenarios.add(new TestScenario("Valley Medium", "valley", 2.0, 10.0, 12.0, 10.0, 0.1, 0.15, false));
 
         // Scenario 8: Saddle terrain (challenging angles)
         if (isTerrainAvailable("saddle")) {
-            scenarios.add(new TestScenario("Saddle", "saddle", 10.0, 10.0, 15.0, 5.0, 0.1, 0.15));
+            scenarios.add(new TestScenario("Saddle", "saddle", 10.0, 10.0, 15.0, 5.0, 0.1, 0.15, false));
         }
+        // Scenario 9: water
+        scenarios.add(new TestScenario("Water Hazard", "flat", 2.0, 10.0, 18.0, 10.0, 0.1, 0.15, true));
 
         return scenarios;
     }
@@ -113,14 +122,14 @@ public class BotComparisonTester {
      */
     private void testRuleBasedBot(TestScenario scenario) {
         Terrain terrain = PredefinedTerrain.fromName(scenario.terrain);
-
+        List<Obstacle> obstacles = buildObstacles(scenario);
         ShotSimulator simulator = new ShotSimulator(
                 terrain,
                 scenario.kineticFriction,
                 scenario.staticFriction,
                 scenario.targetX,
                 scenario.targetY,
-                TARGET_RADIUS
+                TARGET_RADIUS, obstacles
         );
 
         RuleBasedBot bot = new RuleBasedBot(
@@ -167,14 +176,14 @@ public class BotComparisonTester {
      */
     private void testRaphtonNewton(TestScenario scenario) {
         Terrain terrain = PredefinedTerrain.fromName(scenario.terrain);
-
+        List<Obstacle> obstacles = buildObstacles(scenario);
         ShotSimulator simulator = new ShotSimulator(
                 terrain,
                 scenario.kineticFriction,
                 scenario.staticFriction,
                 scenario.targetX,
                 scenario.targetY,
-                TARGET_RADIUS
+                TARGET_RADIUS, obstacles
         );
 
         RaphtonNewton bot = new RaphtonNewton(
@@ -187,7 +196,7 @@ public class BotComparisonTester {
 
         // Measure execution time with various initial speeds
         long startTime = System.currentTimeMillis();
-        ShotInput bestShot = bot.findBestShot(2.5); // Standard initial speed
+        ShotInput bestShot = bot.findBestShot(0,0); // Standard initial speed
         long endTime = System.currentTimeMillis();
         long computationTime = endTime - startTime;
 
@@ -214,6 +223,75 @@ public class BotComparisonTester {
 
         System.out.printf("  RaphtonNewton: %dms | Distance: %.3fm | Success: %s | Iterations: ~%d%n",
                 computationTime, finalDistance, success, testResult.simulationsRun);
+    }
+    /**
+     * Tests the HillClimbingBot on a given scenario
+     */
+    private void testHillClimbingBot(TestScenario scenario) {
+        Terrain terrain = PredefinedTerrain.fromName(scenario.terrain);
+        List<Obstacle> obstacles = buildObstacles(scenario);
+        ShotSimulator simulator = new ShotSimulator(terrain, scenario.kineticFriction, scenario.staticFriction, scenario.targetX, scenario.targetY, TARGET_RADIUS, obstacles);
+        HillClimbingBot bot = new HillClimbingBot(simulator, scenario.startX, scenario.startY, scenario.targetX, scenario.targetY);
+
+        long startTime = System.currentTimeMillis();
+        ShotInput bestShot = bot.findBestShot(scenario.startX, scenario.startY);
+        long endTime = System.currentTimeMillis();
+
+        double[] initialState = bestShot.toInitialState(scenario.startX, scenario.startY);
+        ShotSimulator.SimulationResult result = simulator.simulate(initialState);
+
+        double finalDistance = calculateFinalDistance(result, scenario.targetX, scenario.targetY);
+        boolean success = result.result == ShotSimulator.Result.IN_HOLE || finalDistance <= HOLE_SUCCESS_DISTANCE;
+
+        TestResult testResult = new TestResult();
+        testResult.terrain = scenario.name;
+        testResult.startX = scenario.startX;
+        testResult.startY = scenario.startY;
+        testResult.targetX = scenario.targetX;
+        testResult.targetY = scenario.targetY;
+        testResult.botName = "HillClimbingBot";
+        testResult.computationTimeMs = endTime - startTime;
+        testResult.finalDistance = finalDistance;
+        testResult.success = success;
+        testResult.simulationsRun = 20 * 200;
+        results.add(testResult);
+
+        System.out.printf("  HillClimbingBot: %dms | Distance: %.3fm | Success: %s | Simulations: ~%d%n", endTime - startTime, finalDistance, success, testResult.simulationsRun);
+    }
+
+    /**
+     * Tests the HybridBot on a given scenario
+     */
+    private void testHybridBot(TestScenario scenario) {
+        Terrain terrain = PredefinedTerrain.fromName(scenario.terrain);
+        List<Obstacle> obstacles = buildObstacles(scenario);
+        ShotSimulator simulator = new ShotSimulator(terrain, scenario.kineticFriction, scenario.staticFriction, scenario.targetX, scenario.targetY, TARGET_RADIUS, obstacles);
+        HybridBot bot = new HybridBot(simulator, scenario.startX, scenario.startY, scenario.targetX, scenario.targetY);
+
+        long startTime = System.currentTimeMillis();
+        ShotInput bestShot = bot.findBestShot(scenario.startX, scenario.startY);
+        long endTime = System.currentTimeMillis();
+
+        double[] initialState = bestShot.toInitialState(scenario.startX, scenario.startY);
+        ShotSimulator.SimulationResult result = simulator.simulate(initialState);
+
+        double finalDistance = calculateFinalDistance(result, scenario.targetX, scenario.targetY);
+        boolean success = result.result == ShotSimulator.Result.IN_HOLE || finalDistance <= HOLE_SUCCESS_DISTANCE;
+
+        TestResult testResult = new TestResult();
+        testResult.terrain = scenario.name;
+        testResult.startX = scenario.startX;
+        testResult.startY = scenario.startY;
+        testResult.targetX = scenario.targetX;
+        testResult.targetY = scenario.targetY;
+        testResult.botName = "HybridBot";
+        testResult.computationTimeMs = endTime - startTime;
+        testResult.finalDistance = finalDistance;
+        testResult.success = success;
+        testResult.simulationsRun = 20 * 200 + 50;
+        results.add(testResult);
+
+        System.out.printf("  HybridBot: %dms | Distance: %.3fm | Success: %s%n",endTime - startTime, finalDistance, success);
     }
 
     /**
@@ -367,6 +445,17 @@ public class BotComparisonTester {
     }
 
     /**
+     * builds obstacles, here just water
+     */
+    private List<Obstacle> buildObstacles(TestScenario scenario) {
+        List<Obstacle> obstacles = new ArrayList<>();
+        if (scenario.inWater) {
+           obstacles.add(new Obstacle(Obstacle.Type.Water, 9, 10.0, 1.5, 1.5));
+        }
+        return obstacles;
+    }
+
+    /**
      * Test scenario definition
      */
     private static class TestScenario {
@@ -374,9 +463,10 @@ public class BotComparisonTester {
         String terrain;
         double startX, startY, targetX, targetY;
         double kineticFriction, staticFriction;
+        boolean inWater;
 
         TestScenario(String name, String terrain, double startX, double startY,
-                     double targetX, double targetY, double kf, double sf) {
+                     double targetX, double targetY, double kf, double sf, boolean inWater) {
             this.name = name;
             this.terrain = terrain;
             this.startX = startX;
@@ -385,6 +475,7 @@ public class BotComparisonTester {
             this.targetY = targetY;
             this.kineticFriction = kf;
             this.staticFriction = sf;
+            this.inWater = inWater;
         }
     }
 

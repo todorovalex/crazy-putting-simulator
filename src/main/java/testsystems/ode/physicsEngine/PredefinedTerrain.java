@@ -46,15 +46,15 @@ public class PredefinedTerrain {
                 @Override
                 public double height(double x, double y) {
                     // Example hill: Gaussian bump
-                    return Math.exp(-0.1 * (x*x + y*y));
+                    return Math.exp(-0.05 * ((x-10)*(x-10) + (y-10)*(y-10)));
                 }
                 @Override
                 public double dhdx(double x, double y) {
-                    return -0.2  * x * Math.exp(-0.1 * (x*x + y*y));
+                    return -0.1  * (x-10) * Math.exp(-0.05 * ((x-10)*(x-10) + (y-10)*(y-10)));
                 }
                 @Override
                 public double dhdy(double x, double y) {
-                    return -0.2 * y * Math.exp(-0.1 * (x*x + y*y));
+                    return -0.1 * (y-10) * Math.exp(-0.05 * ((x-10)*(x-10) + (y-10)*(y-10)));
                 }
             };
 
@@ -63,15 +63,15 @@ public class PredefinedTerrain {
                 @Override
                 public double height(double x, double y) {
                     // Valley = negative hill
-                    return -Math.exp(-0.1 * (x*x + y*y));
+                    return 1.0 - 1.5 * Math.exp(-0.05 * ((x-10)*(x-10) + (y-10)*(y-10)));
                 }
                 @Override
                 public double dhdx(double x, double y) {
-                    return 0.2 * x * Math.exp(-0.1 * (x*x + y*y));
+                    return 0.15 * (x-10) * Math.exp(-0.05 * ((x-10)*(x-10) + (y-10)*(y-10)));
                 }
                 @Override
                 public double dhdy(double x, double y) {
-                    return 0.2 * y * Math.exp(-0.1 * (x*x + y*y));
+                    return 0.15 * (y-10) * Math.exp(-0.05 * ((x-10)*(x-10) + (y-10)*(y-10)));
                 }
             };
 
