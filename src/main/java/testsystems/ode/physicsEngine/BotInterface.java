@@ -7,9 +7,8 @@ package testsystems.ode.physicsEngine;
 public interface BotInterface {
     /**
      * Computes the best initial velocity to reach the target.
-     * @param startX current ball x position
-     * @param startY current ball y position
-     * @return ShotInput containing the recommended vx and vy
+     * @param speed the initial speed of the shot in m/s
+     * @return a ShotInput with the recommended speed and  direction    
      */
-    ShotInput findBestShot(double startX, double startY);
+    ShotInput findBestShotFromSpeed(double speed);
 }

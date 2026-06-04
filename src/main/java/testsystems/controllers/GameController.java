@@ -97,7 +97,7 @@ public class GameController {
         config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius(), config.getObstacles());
     RuleBasedBot bot = new RuleBasedBot(simulator, ballX, ballY,
         config.getTargetX(), config.getTargetY());
-    ShotInput bestShot = bot.tryShotsFindBest();
+    ShotInput bestShot = bot.tryFindBestShot();
     
     if (bestShot == null) { statusLabel.setText("Bot couldn't find a shot."); return; }
     speedSlider.setValue(bestShot.getSpeed());
@@ -113,7 +113,7 @@ public class GameController {
         config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius(), config.getObstacles());
     RaphtonNewton mlBot = new RaphtonNewton(simulator, ballX, ballY,
         config.getTargetX(), config.getTargetY());
-    ShotInput bestShot = mlBot.findBestShot(2.5);
+    ShotInput bestShot = mlBot.findBestShotFromSpeed(2.5);
 
     speedSlider.setValue(bestShot.getSpeed());
     double deg = bestShot.getDirectionDegrees();

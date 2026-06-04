@@ -43,6 +43,36 @@ public class ShotInput {
         return new ShotInput(speed * Math.cos(radians), speed * Math.sin(radians));
     }
 
+
+    /**
+     * Creates a ShotInput from a speed and direction in degrees, with human error.
+     * Speed is capped at 5.0 m/s.
+     *
+     * @param speed   speed of the shot in m/s
+     * @param degrees direction of the shot (0 = positive x-axis)
+     * @param speedErrorBound maximum random error in meters per second to add to the shot velocity on both components
+     * @param angleErrorBound maximum random error in degrees to add to the shot direction
+     * @return a new ShotInput
+     */
+    public static ShotInput humanErroredSpeedAndDirection(double speed, double degrees, double speedErrorBound, double angleErrorBound) {
+        speed = Math.min(Math.abs(speed), VMAX);
+        double radians = Math.toRadians(degrees);
+        double speedError = (Math.random() * 2 - 1) * speedErrorBound; // random error in range [-speedErrorBound, speedErrorBound]
+        double angleError = (Math.random() * 2 - 1) * angleErrorBound; // random error in range [-angleErrorBound, angleErrorBound]
+        double vx = (speed + speedError) * Math.cos(radians + angleError); 
+        double vy = (speed + speedError) * Math.sin(radians + angleError);
+
+        // Cap the final velocity to VMAX if it exceeds it after adding error
+        double finalSpeed = Math.sqrt(vx * vx + vy * vy);
+        if (finalSpeed > VMAX) {
+            double scale = VMAX / finalSpeed;
+            vx *= scale;
+            vy *= scale;
+        }
+        
+        return new ShotInput(vx, vy);
+    }
+
     /**
      * Returns the initial state vector [x, y, vx, vy] for the simulator.
      *
