@@ -1,12 +1,12 @@
 package testsystems.ode.physicsEngine;
 
-public class RuleBasedBot implements BotInterface{
+public class RuleBasedBot implements BotNoGuess {
 
     private final ShotSimulator simulator;
     private final double targetX;
     private final double targetY;
-    private double startX;
-    private double startY;
+    private final double startX;
+    private final double startY;
 
     
     private static final int ANGLE_STEPS= 72;   //360(degrees of a circle) / 5 (degrees diference of shots) = 72 so 72 angles we'll try
@@ -31,24 +31,24 @@ public class RuleBasedBot implements BotInterface{
         this.targetY= targetY;
     }
 
-    /**
-    * Updates the ball position and returns the best shot via grid search
-    *
-    * @param startX current x position of the ball
-    * @param startY current y position of the ball
-    * @return ShotInput with the recommended speed and direction
-    */
-    @Override
-    public ShotInput findBestShot(double startX, double startY) {
-        this.startX = startX;
-        this.startY = startY;
-        return tryShotsFindBest();
-    }
+    // /**
+    // * Updates the ball position and returns the best shot via grid search
+    // *
+    // * @param startX current x position of the ball
+    // * @param startY current y position of the ball
+    // * @return ShotInput with the recommended speed and direction
+    // */
+    // @Override
+    // public ShotInput findBestShot(double startX, double startY) {
+    //     this.startX = startX;
+    //     this.startY = startY;
+    //     return tryShotsFindBest();
+    // }
 
     /**
      * Tries a range of shot angles and speeds to find the one that gets closest to the hole.
      */
-    public ShotInput tryShotsFindBest() 
+    public ShotInput tryFindBestShot() 
     {
         //double startang;
         double startang= Math.toDegrees(Math.atan2(targetY-startY, targetX-startX)); 
@@ -100,7 +100,6 @@ public class RuleBasedBot implements BotInterface{
         return Math.sqrt(dx*dx + dy*dy);
     
     }
-
 
 
 
