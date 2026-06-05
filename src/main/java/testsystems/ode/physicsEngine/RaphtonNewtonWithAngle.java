@@ -1,6 +1,6 @@
 package testsystems.ode.physicsEngine;
 
-public class RaphtonNewtonWithAngle implements BotInterface {
+public class RaphtonNewtonWithAngle implements BotWithAngle {
     private ShotSimulator simulator;
     private double startX;
     private double startY;
@@ -49,10 +49,10 @@ public class RaphtonNewtonWithAngle implements BotInterface {
         return Math.sqrt(e[0]*e[0] + e[1]*e[1]); 
     }
     
-    public ShotInput findBestShot(double initialBallSpeed) {
+    public ShotInput findBestShot(double initialBallSpeed, double initialAngle) {
         double s = initialBallSpeed;
         // First guess for the angle: direct line-of-sight from start to target
-        double angle = Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
+        double angle = initialAngle;
 
         for (int i = 0; i < maxIterations; i++) {
             double error = getErrorForGivenSpeedAndAngle(s, angle);
@@ -103,7 +103,7 @@ public class RaphtonNewtonWithAngle implements BotInterface {
         Terrain terrain = PredefinedTerrain.fromName("flat");
         ShotSimulator simulator = new ShotSimulator(terrain, 0.1, 0.2, 10, 0, 0.5);
         RaphtonNewtonWithAngle bot = new RaphtonNewtonWithAngle(simulator, 0, 0, 10, 5);
-        ShotInput bestShot = bot.findBestShot(2.5);
+        ShotInput bestShot = bot.findBestShot(2.5, 45.0);
         System.out.println("Best shot: speed=" + bestShot.getSpeed() + " m/s, direction=" + bestShot.getDirectionDegrees() + " degrees");
     }
 }
