@@ -9,8 +9,6 @@ public class RaphtonNewtonWithAngle implements BotInterface {
     private double epsilon = 0.01;// for numerical slope calculation
     private double maxIterations = 50;// max iterations for Newton-Raphson
     private double tolerance = 0.1;// distance to hole considered "close enough"
-    private double initialSpeed = -1;
-    private double initialAngle = Double.NaN;
 
 
     /**
@@ -29,11 +27,6 @@ public class RaphtonNewtonWithAngle implements BotInterface {
         this.targetY = targetY;
     }
 
-    public RaphtonNewtonWithAngle(ShotSimulator simulator, double startX, double startY, double targetX, double targetY,double initialSpeed, double initialAngle) {
-        this(simulator, startX, startY, targetX, targetY);
-        this.initialSpeed = initialSpeed;
-        this.initialAngle = initialAngle;
-    }
     /**
     * Simulates a shot and computes the error vector [ex, ey] between the final position and the target.
     *@param initialBallSpeed the speed of the shot to evaluate
@@ -55,38 +48,50 @@ public class RaphtonNewtonWithAngle implements BotInterface {
         double[] e = getErrorVectorForGivenSpeedAndAngle(initialBallSpeed, angle);
         return Math.sqrt(e[0]*e[0] + e[1]*e[1]); 
     }
-
-    @Override
-    public ShotInput findBestShot(double startX, double startY) {
-        this.startX = startX;
-        this.startY = startY;
-        double dist = Math.sqrt(Math.pow(targetX - startX, 2) + Math.pow(targetY - startY, 2));
-        double s = (initialSpeed > 0) ? initialSpeed : Math.min(Math.max(dist * 0.3, 0.5), 5.0);
+    
+    public ShotInput findBestShot(double initialBallSpeed) {
+        double s = initialBallSpeed;
         // First guess for the angle: direct line-of-sight from start to target
-        double angle = (!Double.isNaN(initialAngle)) ? initialAngle :  Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
+        double angle = Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
 
-        for (int i = 0; i < maxIterations; i++) {
-            double error = getErrorForGivenSpeedAndAngle(s, angle);
-            if (error < tolerance) break;
+        double[] speeds= {1.0, 2.0, 3.0, 4.0, 5.0}; //the speends that we will try
+        double[] angleADDS= {-30, -20, -10, 0, 10, 20, 30}; // what we add to the angle
 
-            double[] f0  = getErrorVectorForGivenSpeedAndAngle(s, angle); 
-            //current error vector
-            double[] fdv = getErrorVectorForGivenSpeedAndAngle(s + epsilon, angle);
-            //Keep the same angle of f0 but change slightly the speed to analyze the difference it will make
-            double[] fdt = getErrorVectorForGivenSpeedAndAngle(s, angle + epsilon);
-            //Same but changing the angle
+        //comparison variables for later in the loop
+        double bestError= 999999999;
+        double bestSpeed= initialBallSpeed;
+        double bestAngle= angle;
+
+        for(int a=0; a<speeds.length; a++)
+        {
+            for(int b=0; b<angleADDS.length; b++)
+            {
+
+                double s= speeds[a];
+                double angle= angleADDS[b];
+                for (int i = 0; i < maxIterations; i++) 
+                {
+                    double error = getErrorForGivenSpeedAndAngle(s, angle);
+                    if (error < tolerance) break;
+
+                    double[] f0  = getErrorVectorForGivenSpeedAndAngle(s, angle); 
+                        //current error vector
+                    double[] fdv = getErrorVectorForGivenSpeedAndAngle(s + epsilon, angle);
+                        //Keep the same angle of f0 but change slightly the speed to analyze the difference it will make
+                    double[] fdt = getErrorVectorForGivenSpeedAndAngle(s, angle + epsilon);
+                        //Same but changing the angle
             
 
-            // Calculate the 4 partial derivatives (slopes) forming the 2x2 Jacobian Matrix:
-            // J = [ dexdv  dexdt ]
-            // [ deydv  deydt ]
-            double dexdv = (fdv[0] - f0[0]) / epsilon;
-            double deydv = (fdv[1] - f0[1]) / epsilon;
-            double dexdt = (fdt[0] - f0[0]) / epsilon;
-            double deydt = (fdt[1] - f0[1]) / epsilon;
+                        // Calculate the 4 partial derivatives (slopes) forming the 2x2 Jacobian Matrix:
+                        // J = [ dexdv  dexdt ]
+                        //     [ deydv  deydt ]
+                    double dexdv = (fdv[0] - f0[0]) / epsilon;
+                    double deydv = (fdv[1] - f0[1]) / epsilon;
+                    double dexdt = (fdt[0] - f0[0]) / epsilon;
+                    double deydt = (fdt[1] - f0[1]) / epsilon;
             
-            double det = dexdv * deydt - dexdt * deydv; //determinant of the Jacobian matrix
-            if (Math.abs(det) < 1e-12) break; //Checks if matrice inversible. if it is, det>0
+                    double det = dexdv * deydt - dexdt * deydv; //determinant of the Jacobian matrix
+                    if (Math.abs(det) < 1e-12) break; //Checks if matrice inversible. if it is, det>0
             
             /** Cramer rule : formula that takes as input the current error vector (f0) and the slopes
             * At the end, Cramer will give you the changement that you need to do on the current angle and s
@@ -94,17 +99,27 @@ public class RaphtonNewtonWithAngle implements BotInterface {
             * 2. Observation : mini-test are done ( deydt,... ) to understand the comportement
             *  exemple : Since I am 3 meters too far and 4 meters too hight, using the slopes, how can I adjust ?
             **/
-            double ds = ( deydt * f0[0] - dexdt * f0[1]) / det;
-            double dangle = (-deydv * f0[0] + dexdv * f0[1]) / det;
+                    double ds     = ( deydt * f0[0] - dexdt * f0[1]) / det;
+                    double dangle = (-deydv * f0[0] + dexdv * f0[1]) / det;
             
             /** If Cramer give you a positive answer, the shoot was too far or strong
             * and will be soustract from the current s/angle
             * if Cramer gives a negative anwer, the shoot was too short/weak and will be additionned on the current s/angle
             **/
-            s -= ds;
-            angle -= dangle;
+                    s     -= ds; 
+                    angle -= dangle;
 
-            s = Math.max(0.1, Math.min(s, 5.0));
+                    s = Math.max(0.1, Math.min(s, 5.0));
+                }
+
+                double finalError= getErrorForGivenSpeedAndAngle(s, angle);
+                if (finalError<bestError) 
+                {
+                    bestError= finalError;
+                    bestSpeed= s;
+                    bestAngle= angle;
+                }
+            }
         }
 
         return ShotInput.fromSpeedAndDirection(s, angle);
@@ -114,7 +129,7 @@ public class RaphtonNewtonWithAngle implements BotInterface {
         Terrain terrain = PredefinedTerrain.fromName("flat");
         ShotSimulator simulator = new ShotSimulator(terrain, 0.1, 0.2, 10, 0, 0.5);
         RaphtonNewtonWithAngle bot = new RaphtonNewtonWithAngle(simulator, 0, 0, 10, 5);
-        ShotInput bestShot = bot.findBestShot(0,0);
+        ShotInput bestShot = bot.findBestShot(2.5);
         System.out.println("Best shot: speed=" + bestShot.getSpeed() + " m/s, direction=" + bestShot.getDirectionDegrees() + " degrees");
     }
 }
