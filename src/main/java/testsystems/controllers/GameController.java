@@ -19,6 +19,8 @@ import testsystems.ode.physicsEngine.RuleBasedBot;
 import testsystems.ode.physicsEngine.ShotInput;
 import testsystems.ode.physicsEngine.ShotSimulator;
 import testsystems.ode.physicsEngine.Terrain;
+import testsystems.ode.physicsEngine.HillClimbingBot;
+import testsystems.ode.physicsEngine.HybridBot;
 
 public class GameController {
 
@@ -111,9 +113,9 @@ public class GameController {
     private void handlePlayMLBot() {
     ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
         config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius(), config.getObstacles());
-    RaphtonNewton mlBot = new RaphtonNewton(simulator, ballX, ballY,
-        config.getTargetX(), config.getTargetY());
-    ShotInput bestShot = mlBot.findBestShotFromSpeed(2.5);
+    HillClimbingBot mlBot = new HillClimbingBot(simulator, ballX, ballY, config.getTargetX(), config.getTargetY());
+    //RaphtonNewton mlBot = new RaphtonNewton(simulator, ballX, ballY, config.getTargetX(), config.getTargetY());
+    ShotInput bestShot = mlBot.findBestShot(ballX,ballY);
 
     speedSlider.setValue(bestShot.getSpeed());
     double deg = bestShot.getDirectionDegrees();
@@ -122,6 +124,20 @@ public class GameController {
     executeShot(bestShot, "ML Bot: ");
     }
 
+    @FXML
+    private void handlePlayHybridBot() {
+        ShotSimulator simulator = new ShotSimulator(terrain, config.getKineticFriction(),
+                config.getStaticFriction(), config.getTargetX(), config.getTargetY(), config.getTargetRadius(), config.getObstacles());
+        HybridBot hybridBot = new HybridBot(simulator, ballX, ballY,
+                config.getTargetX(), config.getTargetY());
+        ShotInput bestShot = hybridBot.findBestShot(ballX, ballY);
+
+        speedSlider.setValue(bestShot.getSpeed());
+        double deg = bestShot.getDirectionDegrees();
+        if (deg < 0) deg += 360;
+        angleSlider.setValue(deg);
+        executeShot(bestShot, "Hybrid Bot: ");
+    }
     private void executeShot(ShotInput shot, String prefix) {
     stopAnimation();
 
