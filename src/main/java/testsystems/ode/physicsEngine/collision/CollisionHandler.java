@@ -1,4 +1,4 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.collision;
 
 public class CollisionHandler {
 

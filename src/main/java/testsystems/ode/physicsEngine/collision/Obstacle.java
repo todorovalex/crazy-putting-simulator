@@ -1,8 +1,5 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.collision;
 
-/**
-Obstacle class which defines th e water, sand and also the walls. Ricochet is in CollisionHandler file
- */
 public class Obstacle {
 
     public enum Type {

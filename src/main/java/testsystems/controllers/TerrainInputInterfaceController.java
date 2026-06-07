@@ -10,11 +10,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
-import testsystems.controllers.GameController;
 import testsystems.ode.input.CourseConfig;
-import testsystems.ode.physicsEngine.Obstacle;
-import testsystems.ode.physicsEngine.PredefinedTerrain;
-import testsystems.ode.physicsEngine.Terrain;
+import testsystems.ode.input.PredefinedCourse;
+import testsystems.ode.physicsEngine.collision.Obstacle;
+import testsystems.ode.physicsEngine.terrain.PredefinedTerrain;
+import testsystems.ode.physicsEngine.terrain.Terrain;
 
 public class TerrainInputInterfaceController {
 
@@ -42,6 +42,9 @@ public class TerrainInputInterfaceController {
 
     private Terrain currentTerrain;
     private CourseConfig courseConfig = new CourseConfig();
+    private boolean suppressPreview = false;
+    private int currentFlatIndex = 0;
+    private int currentHillIndex = 0;
 
     @FXML
     private void initialize() {
@@ -117,6 +120,7 @@ public class TerrainInputInterfaceController {
 
     @FXML
     private void handlePreview() {
+        if (suppressPreview) return;
         try {
             courseConfig.setStartX(ballPositionSliderX.getValue());
             courseConfig.setStartY(ballPositionSliderY.getValue());
@@ -295,9 +299,47 @@ public class TerrainInputInterfaceController {
     }
 
     @FXML
+    private void handleRandomMap() {
+        String selected = heightFunctionCombo.getValue();
+        String[] pool = "Hill".equals(selected)
+                ? PredefinedCourse.getHillyCourses()
+                : PredefinedCourse.getFlatCourses();
+
+        String courseName;
+        if ("Hill".equals(selected)) {
+            courseName = pool[currentHillIndex % pool.length];
+            currentHillIndex++;
+        } else {
+            courseName = pool[currentFlatIndex % pool.length];
+            currentFlatIndex++;
+        }
+
+        CourseConfig loaded = PredefinedCourse.load(courseName);
+        if (loaded == null) return;
+
+        courseConfig = loaded;
+
+        // Set combo to a valid display value, then override terrain precisely
+        String fn = loaded.getHeightFunctionName().toLowerCase();
+        heightFunctionCombo.setValue(fn.contains("hill") ? "Hill" : "Flat");
+        currentTerrain = PredefinedTerrain.fromName(loaded.getHeightFunctionName());
+
+        suppressPreview = true;
+        ballPositionSliderX.setValue(loaded.getStartX());
+        ballPositionSliderY.setValue(loaded.getStartY());
+        targetPositionSliderX.setValue(loaded.getTargetX());
+        targetPositionSliderY.setValue(loaded.getTargetY());
+        targetRadiusSlider.setValue(loaded.getTargetRadius());
+        suppressPreview = false;
+
+        renderTerrain();
+    }
+
+    @FXML
     private void handleClearObstacles() {
-    courseConfig.clearObstacles();
-    renderTerrain();
+        courseConfig.clearObstacles();
+        addBorderWalls();
+        renderTerrain();
     }
 
     public Color getColorForHeight(double h) {
@@ -328,7 +370,7 @@ public class TerrainInputInterfaceController {
 
         // 0 → 3 : Light green (144,238,144) → Medium green (34,139,34)
         if (hNorm < 3) {
-            double t = hNorm / 3.0;
+            double t = Math.pow(hNorm / 3.0, 0.1);
 
             int r = (int) ((1 - t) * 144 + t * 34);
             int g = (int) ((1 - t) * 238 + t * 139);

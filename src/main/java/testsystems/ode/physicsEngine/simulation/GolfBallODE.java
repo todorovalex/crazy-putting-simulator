@@ -1,4 +1,6 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.simulation;
+
+import testsystems.ode.physicsEngine.terrain.Terrain;
 import testsystems.ode.systems.ODESystem;
 
 /**
@@ -38,7 +40,7 @@ public class GolfBallODE implements ODESystem {
      * Computes the derivative vector [vx, vy, ax, ay] at the given state.
      * When moving: kinetic friction opposes velocity direction.
      * When at rest: checks static friction against slope magnitude.
-     * 
+     *
      * @param state state vector [x, y, vx, vy]
      * @return derivative vector [vx, vy, ax, ay]
      */
@@ -56,7 +58,7 @@ public class GolfBallODE implements ODESystem {
         double ax, ay;
 
         if (speed < 1e-6) {
-            double slopeM = NumericalDifferentiation.slopeMagnitude(terrain, x, y);  
+            double slopeM = NumericalDifferentiation.slopeMagnitude(terrain, x, y);
               if (slopeM < muS) {
                 ax = 0.0;
                 ay = 0.0;
@@ -71,7 +73,7 @@ public class GolfBallODE implements ODESystem {
 
         return new double[]{vx, vy, ax, ay};
     }
-    
+
 
     public Terrain getTerrain() {
         return terrain;

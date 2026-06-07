@@ -6,6 +6,8 @@ import java.util.List;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
@@ -13,14 +15,14 @@ import javafx.scene.control.Slider;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
 import testsystems.ode.input.CourseConfig;
-import testsystems.ode.physicsEngine.Obstacle;
-import testsystems.ode.physicsEngine.RaphtonNewton;
-import testsystems.ode.physicsEngine.RuleBasedBot;
-import testsystems.ode.physicsEngine.ShotInput;
-import testsystems.ode.physicsEngine.ShotSimulator;
-import testsystems.ode.physicsEngine.Terrain;
-import testsystems.ode.physicsEngine.HillClimbingBot;
-import testsystems.ode.physicsEngine.HybridBot;
+import testsystems.ode.physicsEngine.bots.HillClimbingBot;
+import testsystems.ode.physicsEngine.bots.HybridBot;
+import testsystems.ode.physicsEngine.bots.RaphtonNewton;
+import testsystems.ode.physicsEngine.bots.RuleBasedBot;
+import testsystems.ode.physicsEngine.collision.Obstacle;
+import testsystems.ode.physicsEngine.simulation.ShotInput;
+import testsystems.ode.physicsEngine.simulation.ShotSimulator;
+import testsystems.ode.physicsEngine.terrain.Terrain;
 
 public class GameController {
 
@@ -179,6 +181,20 @@ public class GameController {
         statusLabel.setText("Reset. Adjust and shoot!");
 
         drawGame();
+    }
+
+    @FXML
+    private void handleBack() {
+        stopAnimation();
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/testsystems/puttingGameInterface/terrainInputInterface.fxml")
+            );
+            Scene scene = gameCanvas.getScene();
+            scene.setRoot(loader.load());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     // DRAWS THE WHOLE GAME

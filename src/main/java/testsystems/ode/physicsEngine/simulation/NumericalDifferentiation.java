@@ -1,4 +1,6 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.simulation;
+
+import testsystems.ode.physicsEngine.terrain.Terrain;
 
 /**
  * Utility class for numerical differentiation.
