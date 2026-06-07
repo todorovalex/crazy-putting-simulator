@@ -5,7 +5,7 @@ package testsystems.ode.physicsEngine;
  * Hill climbing performs a global search to find a good starting region,
  * then Newton-Raphson refines that result for precise convergence.
  */
-public class HybridBot implements BotInterface {
+public class HybridBot implements BotWithPosition {
 
     private final ShotSimulator simulator;
     private final double targetX;
@@ -45,12 +45,12 @@ public class HybridBot implements BotInterface {
         ShotInput rough = hillClimber.findBestShot(startX, startY);
 
         // Step 2: use that as the starting point for Newton-Raphson refinement
-        RaphtonNewtonWithAngle refiner = new RaphtonNewtonWithAngle(simulator, startX, startY, targetX, targetY, rough.getSpeed(), rough.getDirectionDegrees());
-        ShotInput refined = refiner.findBestShot(startX, startY);
+        RaphtonNewtonWithAngle refiner = new RaphtonNewtonWithAngle(simulator, startX, startY, targetX, targetY);
+        ShotInput refined = refiner.findBestShot(rough.getSpeed(), rough.getDirectionDegrees());
 
         // Step 3: return whichever is actually closer to the target
-        double roughDist   = distanceToTarget(rough, startX, startY);
-        double refinedDist = distanceToTarget(refined, startX, startY);
+        double roughDist   = distanceToTarget(rough, targetX, targetY);
+        double refinedDist = distanceToTarget(refined, targetX, targetY);
         return refinedDist < roughDist ? refined : rough;
     }
 

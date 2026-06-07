@@ -195,7 +195,7 @@ public class BotComparisonTester {
 
         // Measure execution time with various initial speeds
         long startTime = System.currentTimeMillis();
-        ShotInput bestShot = bot.findBestShot(0,0); // Standard initial speed
+        ShotInput bestShot = bot.findBestShot(0); // Standard initial speed
         long endTime = System.currentTimeMillis();
         long computationTime = endTime - startTime;
 

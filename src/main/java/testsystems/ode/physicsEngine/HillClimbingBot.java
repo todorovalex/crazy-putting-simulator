@@ -14,7 +14,7 @@ import java.util.Random;
  * Water hazards are avoided automatically — any shot that lands in
  * water gets a large penalty score, so the search steers away from them.
  */
-public class HillClimbingBot implements BotInterface {
+public class HillClimbingBot implements BotWithPosition {
 
     private static final double SPEED_MAX = 5.0;
     private static final double SPEED_MIN = 0.1;
