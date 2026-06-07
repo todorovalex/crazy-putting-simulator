@@ -17,15 +17,6 @@ public class RaphtonNewtonWithAngle implements BotInterface {
     private double initialSpeed = -1;
     private double initialAngle = Double.NaN;
 
-
-    /**
-     * Initializes the RaphtonNewton bot with the given simulator and positions.
-     * @param simulator the ShotSimulator to use for simulating shots
-     * @param startX the starting x position of the ball
-     * @param startY the starting y position of the ball
-     * @param targetX the x position of the hole
-     * @param targetY the y position of the hole
-     */
     public RaphtonNewtonWithAngle(ShotSimulator simulator, double startX, double startY, double targetX, double targetY) {
         this.simulator = simulator;
         this.startX = startX;
@@ -34,12 +25,18 @@ public class RaphtonNewtonWithAngle implements BotInterface {
         this.targetY = targetY;
     }
 
-    public RaphtonNewtonWithAngle(ShotSimulator simulator, double startX, double startY, double targetX, double targetY,double initialSpeed, double initialAngle) {
+    public RaphtonNewtonWithAngle(ShotSimulator simulator, double startX, double startY, double targetX, double targetY, double initialSpeed, double initialAngle) {
         this(simulator, startX, startY, targetX, targetY);
         this.initialSpeed = initialSpeed;
         this.initialAngle = initialAngle;
     }
 
+    /**
+     * Simulates a shot and computes the error vector [ex, ey] between the final position and the target.
+     * @param initialBallSpeed the speed of the shot to evaluate
+     * @param angle the angle of the shot to evaluate
+     * @return array of size 2: index 0 is the x-error, index 1 is the y-error
+     */
     public double[] getErrorVectorForGivenSpeedAndAngle(double initialBallSpeed, double angle) {
         ShotInput shot = ShotInput.fromSpeedAndDirection(initialBallSpeed, angle);
         double[] initialState = shot.toInitialState(startX, startY);
@@ -59,7 +56,7 @@ public class RaphtonNewtonWithAngle implements BotInterface {
         this.startY = startY;
         double dist = Math.sqrt(Math.pow(targetX - startX, 2) + Math.pow(targetY - startY, 2));
         double s = (initialSpeed > 0) ? initialSpeed : Math.min(Math.max(dist * 0.3, 0.5), 5.0);
-        double angle = (!Double.isNaN(initialAngle)) ? initialAngle :  Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
+        double angle = (!Double.isNaN(initialAngle)) ? initialAngle : Math.toDegrees(Math.atan2(targetY - startY, targetX - startX));
 
         for (int i = 0; i < maxIterations; i++) {
             double error = getErrorForGivenSpeedAndAngle(s, angle);
@@ -77,12 +74,11 @@ public class RaphtonNewtonWithAngle implements BotInterface {
             double det = dexdv * deydt - dexdt * deydv;
             if (Math.abs(det) < 1e-12) break;
 
-            double ds = ( deydt * f0[0] - dexdt * f0[1]) / det;
+            double ds     = ( deydt * f0[0] - dexdt * f0[1]) / det;
             double dangle = (-deydv * f0[0] + dexdv * f0[1]) / det;
 
-            s -= ds;
+            s     -= ds;
             angle -= dangle;
-
             s = Math.max(0.1, Math.min(s, 5.0));
         }
 
@@ -93,7 +89,7 @@ public class RaphtonNewtonWithAngle implements BotInterface {
         Terrain terrain = PredefinedTerrain.fromName("flat");
         ShotSimulator simulator = new ShotSimulator(terrain, 0.1, 0.2, 10, 0, 0.5);
         RaphtonNewtonWithAngle bot = new RaphtonNewtonWithAngle(simulator, 0, 0, 10, 5);
-        ShotInput bestShot = bot.findBestShot(0,0);
+        ShotInput bestShot = bot.findBestShot(0, 0);
         System.out.println("Best shot: speed=" + bestShot.getSpeed() + " m/s, direction=" + bestShot.getDirectionDegrees() + " degrees");
     }
 }
