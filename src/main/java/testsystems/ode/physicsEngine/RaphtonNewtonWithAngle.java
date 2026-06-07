@@ -67,8 +67,8 @@ public class RaphtonNewtonWithAngle implements BotWithAngle {
             for(int b=0; b<angleADDS.length; b++)
             {
 
-                double s= speeds[a];
-                double angle= angleADDS[b];
+                s = speeds[a];
+                angle = angleADDS[b];
                 for (int i = 0; i < maxIterations; i++) 
                 {
                     double error = getErrorForGivenSpeedAndAngle(s, angle);
