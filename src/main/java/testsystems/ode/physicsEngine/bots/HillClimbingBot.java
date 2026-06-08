@@ -1,6 +1,11 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.bots;
 
 import java.util.Random;
+
+import testsystems.ode.physicsEngine.simulation.ShotInput;
+import testsystems.ode.physicsEngine.simulation.ShotSimulator;
+import testsystems.ode.physicsEngine.terrain.PredefinedTerrain;
+import testsystems.ode.physicsEngine.terrain.Terrain;
 
 /**
  * A bot that finds the best golf shot using hill climbing.
@@ -19,8 +24,8 @@ public class HillClimbingBot implements BotWithPosition {
     private static final double SPEED_MAX = 5.0;
     private static final double SPEED_MIN = 0.1;
     private static final double WATER_PENALTY = 1000.0;
-    private static final double SPEED_STEP = 0.3; // Max step size for speed perturbation per iteration (m/s)
-    private static final double ANGLE_STEP = 10.0; // Max step size for angle perturbation per iteration (degrees)
+    private static final double SPEED_STEP = 0.3;
+    private static final double ANGLE_STEP = 10.0;
     private static final int ITERATIONS_PER_RESTART = 200;
     private static final int NUM_RESTARTS = 20;
 
@@ -102,13 +107,6 @@ public class HillClimbingBot implements BotWithPosition {
         return bestShot;
     }
 
-    /**
-     * Scores a single (speed, angle) pair.
-     *
-     * @param speed speed of the shot
-     * @param angle direction of the shot (degrees, 0 = positive x-axis)
-     * @return score (lower is better)
-     */
     private double scoreShot(double speed, double angle) {
         ShotInput shot = ShotInput.fromSpeedAndDirection(speed, angle);
         double[]  init = shot.toInitialState(startX, startY);
@@ -130,18 +128,6 @@ public class HillClimbingBot implements BotWithPosition {
         return dist;
     }
 
-    /**
-     * Runs one hillclimbing search from the given starting point
-     *
-     * Each step randomly tweaks the speed and angle by a small amount.
-     * If the new shot gets closer to the target, we keep the change.
-     * If not, we ignore it and try again.
-     * Speed is always kept within the valid range after each step.
-     *
-     * @param startSpeed initial speed
-     * @param startAngle initial direction
-     * @return the best shot found in this run
-     */
     private ShotInput hillClimb(double startSpeed, double startAngle) {
         double speed = startSpeed;
         double angle = startAngle;
@@ -151,7 +137,6 @@ public class HillClimbingBot implements BotWithPosition {
             double newSpeed = speed + (rng.nextDouble() * 2 - 1) * SPEED_STEP;
             double newAngle = angle + (rng.nextDouble() * 2 - 1) * ANGLE_STEP;
 
-            // Clamp speed to the valid range
             newSpeed = Math.max(SPEED_MIN, Math.min(newSpeed, SPEED_MAX));
 
             double newScore = scoreShot(newSpeed, newAngle);
@@ -161,7 +146,6 @@ public class HillClimbingBot implements BotWithPosition {
                 score = newScore;
             }
 
-            // Stop early if the ball is already in the hole
             if (score == 0.0) {
                 break;
             }
@@ -170,9 +154,6 @@ public class HillClimbingBot implements BotWithPosition {
         return ShotInput.fromSpeedAndDirection(speed, angle);
     }
 
-    /**
-     * Quick smoke test: flat terrain, ball at origin, target at (10, 5)
-     */
     public static void main(String[] args) {
         Terrain terrain   = PredefinedTerrain.fromName("flat");
         ShotSimulator simulator = new ShotSimulator(terrain, 0.1, 0.2, 10, 5, 0.5);

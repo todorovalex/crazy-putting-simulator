@@ -1,4 +1,7 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.bots;
+
+import testsystems.ode.physicsEngine.simulation.ShotInput;
+import testsystems.ode.physicsEngine.simulation.ShotSimulator;
 
 /**
  * A hybrid bot that combines hill climbing with Newton-Raphson refinement.
@@ -11,7 +14,6 @@ public class HybridBot implements BotWithPosition {
     private final double targetX;
     private final double targetY;
     private final HillClimbingBot hillClimber;
-    private final RaphtonNewtonWithAngle newtonRaphson;
 
     /**
      * Creates a HybridBot.
@@ -27,7 +29,6 @@ public class HybridBot implements BotWithPosition {
         this.targetX = targetX;
         this.targetY = targetY;
         this.hillClimber = new HillClimbingBot(simulator, startX, startY, targetX, targetY);
-        this.newtonRaphson = new RaphtonNewtonWithAngle(simulator, startX, startY, targetX, targetY);
     }
 
     /**
@@ -54,9 +55,6 @@ public class HybridBot implements BotWithPosition {
         return refinedDist < roughDist ? refined : rough;
     }
 
-    /**
-     * Simulates a shot and returns the final distance to the target.
-     */
     private double distanceToTarget(ShotInput shot, double startX, double startY) {
         double[] state = shot.toInitialState(startX, startY);
         ShotSimulator.SimulationResult result = simulator.simulate(state);

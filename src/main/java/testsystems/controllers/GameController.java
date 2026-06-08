@@ -6,6 +6,8 @@ import java.util.List;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
@@ -13,14 +15,13 @@ import javafx.scene.control.Slider;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
 import testsystems.ode.input.CourseConfig;
-import testsystems.ode.physicsEngine.Obstacle;
-import testsystems.ode.physicsEngine.RaphtonNewton;
-import testsystems.ode.physicsEngine.RuleBasedBot;
-import testsystems.ode.physicsEngine.ShotInput;
-import testsystems.ode.physicsEngine.ShotSimulator;
-import testsystems.ode.physicsEngine.Terrain;
-import testsystems.ode.physicsEngine.HillClimbingBot;
-import testsystems.ode.physicsEngine.HybridBot;
+import testsystems.ode.physicsEngine.bots.HillClimbingBot;
+import testsystems.ode.physicsEngine.bots.HybridBot;
+import testsystems.ode.physicsEngine.bots.RuleBasedBot;
+import testsystems.ode.physicsEngine.collision.Obstacle;
+import testsystems.ode.physicsEngine.simulation.ShotInput;
+import testsystems.ode.physicsEngine.simulation.ShotSimulator;
+import testsystems.ode.physicsEngine.terrain.Terrain;
 
 public class GameController {
 
@@ -90,7 +91,7 @@ public class GameController {
     statusLabel.setText("Shooting...");
 
     String finalMessage = getResultMessage(result);
-    animateTrajectory(result.trajectory, finalMessage);
+    animateTrajectory(result.trajectory, finalMessage, result.result == ShotSimulator.Result.IN_WATER);
     }
     
     @FXML
@@ -160,7 +161,7 @@ public class GameController {
             finalMessage = String.format(prefix + "Stopped at (%.2f, %.2f)", ballX, ballY);
             break;
     }
-    animateTrajectory(result.trajectory, finalMessage);
+    animateTrajectory(result.trajectory, finalMessage, result.result == ShotSimulator.Result.IN_WATER);
     }
 
     // RESETS THE GAME
@@ -181,6 +182,22 @@ public class GameController {
         drawGame();
     }
 
+    @FXML
+    private void handleBack() {
+        stopAnimation();
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/testsystems/puttingGameInterface/terrainInputInterface.fxml")
+            );
+            Scene scene = gameCanvas.getScene();
+            scene.setRoot(loader.load());
+            TerrainInputInterfaceController ctrl = loader.getController();
+            ctrl.restoreState(config, terrain);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     // DRAWS THE WHOLE GAME
     private void drawGame() {
     GraphicsContext gc = gameCanvas.getGraphicsContext2D();
@@ -196,21 +213,34 @@ public class GameController {
     private void clearCanvas(GraphicsContext gc) {
         double w = gameCanvas.getWidth();
         double h = gameCanvas.getHeight();
-
         gc.clearRect(0, 0, w, h);
-
-        gc.setFill(Color.MEDIUMSEAGREEN);
-        gc.fillRect(0, 0, w, h);
-
         for (int x = 0; x < w; x += 5) {
             for (int y = 0; y < h; y += 5) {
                 double worldX = (x / w) * WORLD_WIDTH;
                 double worldY = ((h - y) / h) * WORLD_HEIGHT;
                 double height = terrain.height(worldX, worldY);
-                gc.setFill(getColorForHeight(height));
+                gc.setFill(texturizedColor(getColorForHeight(height), x / 5, y / 5, height));
                 gc.fillRect(x, y, 5, 5);
             }
         }
+    }
+
+    private Color texturizedColor(Color base, int gx, int gy, double height) {
+        if (height < 0) return base;
+        double wave = Math.sin(gx * 0.63 + gy * 0.41) * 5.0
+                    + Math.sin(gx * 1.31 - gy * 0.97) * 3.5;
+        int n = ((gx * 374761) ^ (gy * 6857)) & 0xFF;
+        double grain = ((n & 0x0F) - 7) * 0.4;
+        double v = wave + grain;
+        return Color.rgb(
+            clamp255(base.getRed()   * 255 + v * 0.3),
+            clamp255(base.getGreen() * 255 + v * 0.9),
+            clamp255(base.getBlue()  * 255 + v * 0.2)
+        );
+    }
+
+    private int clamp255(double v) {
+        return (int) Math.max(0, Math.min(255, v));
     }
 
     public Color getColorForHeight(double h) {
@@ -239,9 +269,9 @@ public class GameController {
 
         //positive heights land
 
-        // 0 → 3 : Light green (144,238,144) → Medium green (34,139,34)
-        if (hNorm < 3) {
-            double t = hNorm / 3.0;
+        // 0 → 0.7 : Light green (144,238,144) → Medium green (34,139,34)
+        if (hNorm < 0.7) {
+            double t = hNorm / 0.7;
 
             int r = (int) ((1 - t) * 144 + t * 34);
             int g = (int) ((1 - t) * 238 + t * 139);
@@ -250,9 +280,9 @@ public class GameController {
             return Color.rgb(r, g, b);
         }
 
-        // 3 → 6 : Medium green -> Yellow
+        // 0.7 → 6 : Medium green -> Yellow
         if (hNorm < 6) {
-            double t = (hNorm - 3) / 3.0;
+            double t = (hNorm - 0.7) / 5.3;
 
             int r = (int) ((1 - t) * 34 + t * 255);
             int g = (int) ((1 - t) * 139 + t * 255);
@@ -347,9 +377,10 @@ public class GameController {
     }
 
     // ANIMATES THE TRAJECTORY
-    private void animateTrajectory(List<double[]> trajectory, String finalMessage) {
+    private void animateTrajectory(List<double[]> trajectory, String finalMessage, boolean waterPenalty) {
         if (trajectory == null || trajectory.isEmpty()) {
             statusLabel.setText(finalMessage);
+            if (waterPenalty) { shots++; updateLabels(); }
             return;
         }
 
@@ -383,6 +414,7 @@ public class GameController {
             double[] lastPosition = trajectory.get(trajectory.size() - 1);
             drawAnimationFrame(trajectory, trajectory.size(), lastPosition);
             statusLabel.setText(finalMessage);
+            if (waterPenalty) { shots++; updateLabels(); }
         });
 
         animation.getKeyFrames().add(finalFrame);

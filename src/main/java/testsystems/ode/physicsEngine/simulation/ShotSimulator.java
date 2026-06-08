@@ -1,7 +1,11 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.simulation;
+
 import java.util.ArrayList;
 import java.util.List;
 
+import testsystems.ode.physicsEngine.collision.CollisionHandler;
+import testsystems.ode.physicsEngine.collision.Obstacle;
+import testsystems.ode.physicsEngine.terrain.Terrain;
 import testsystems.ode.solvers.RK4Solver;
 
 /**
@@ -35,23 +39,14 @@ public class ShotSimulator {
             this.penalties = penalties;
         }
 
-        /**
-         * Returns the total number of strokes (shots taken).
-         */
         public int getTotalStrokes() {
             return strokes;
         }
 
-        /**
-         * Returns the total number of penalties (e.g., water hazards).
-         */
         public int getPenalties() {
             return penalties;
         }
 
-        /**
-         * Returns the total score (strokes + penalties).
-         */
         public int getTotalScore() {
             return strokes + penalties;
         }
@@ -70,7 +65,7 @@ public class ShotSimulator {
         this.obstacles = obstacles;
     }
 
-   
+
     /**
      * Simulates the shot from the given initial state.
      * @param initialState [x, y, vx, vy]

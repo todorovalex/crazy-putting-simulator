@@ -1,4 +1,4 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.simulation;
 
 /**
  * Represents the input for a single golf shot.

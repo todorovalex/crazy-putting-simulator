@@ -3,7 +3,7 @@ package testsystems.ode.input;
 import java.util.ArrayList;
 import java.util.List;
 
-import testsystems.ode.physicsEngine.Obstacle;
+import testsystems.ode.physicsEngine.collision.Obstacle;
 
 public class CourseConfig {
 

@@ -10,11 +10,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
-import testsystems.controllers.GameController;
 import testsystems.ode.input.CourseConfig;
-import testsystems.ode.physicsEngine.Obstacle;
-import testsystems.ode.physicsEngine.PredefinedTerrain;
-import testsystems.ode.physicsEngine.Terrain;
+import testsystems.ode.input.PredefinedCourse;
+import testsystems.ode.physicsEngine.collision.Obstacle;
+import testsystems.ode.physicsEngine.terrain.PredefinedTerrain;
+import testsystems.ode.physicsEngine.terrain.Terrain;
 
 public class TerrainInputInterfaceController {
 
@@ -42,6 +42,7 @@ public class TerrainInputInterfaceController {
 
     private Terrain currentTerrain;
     private CourseConfig courseConfig = new CourseConfig();
+    private boolean suppressPreview = false;
 
     @FXML
     private void initialize() {
@@ -117,6 +118,7 @@ public class TerrainInputInterfaceController {
 
     @FXML
     private void handlePreview() {
+        if (suppressPreview) return;
         try {
             courseConfig.setStartX(ballPositionSliderX.getValue());
             courseConfig.setStartY(ballPositionSliderY.getValue());
@@ -194,13 +196,13 @@ public class TerrainInputInterfaceController {
         gc.clearRect(0, 0, cw, ch);
 
         // TERRAIN
-        int gridSize = 5; // Adjust for performance/detail
+        int gridSize = 5;
         for (int x = 0; x < cw; x += gridSize) {
             for (int y = 0; y < ch; y += gridSize) {
                 double worldX = (x / cw) * courseConfig.getCourseWidth();
                 double worldY = ((ch - y) / ch) * courseConfig.getCourseHeight();
                 double height = currentTerrain.height(worldX, worldY);
-                gc.setFill(getColorForHeight(height));
+                gc.setFill(texturizedColor(getColorForHeight(height), x / gridSize, y / gridSize, height));
                 gc.fillRect(x, y, gridSize, gridSize);
             }
         }
@@ -295,9 +297,55 @@ public class TerrainInputInterfaceController {
     }
 
     @FXML
+    private void handleRandomMap() {
+        String selected = heightFunctionCombo.getValue();
+        String[] pool = "Hill".equals(selected)
+                ? PredefinedCourse.getHillyCourses()
+                : PredefinedCourse.getFlatCourses();
+
+        String courseName = pool[(int)(Math.random() * pool.length)];
+
+        CourseConfig loaded = PredefinedCourse.load(courseName);
+        if (loaded == null) return;
+
+        courseConfig = loaded;
+
+        // Set combo to a valid display value, then override terrain precisely
+        String fn = loaded.getHeightFunctionName().toLowerCase();
+        heightFunctionCombo.setValue(fn.contains("hill") ? "Hill" : "Flat");
+        currentTerrain = PredefinedTerrain.fromName(loaded.getHeightFunctionName());
+
+        suppressPreview = true;
+        ballPositionSliderX.setValue(loaded.getStartX());
+        ballPositionSliderY.setValue(loaded.getStartY());
+        targetPositionSliderX.setValue(loaded.getTargetX());
+        targetPositionSliderY.setValue(loaded.getTargetY());
+        targetRadiusSlider.setValue(loaded.getTargetRadius());
+        suppressPreview = false;
+
+        renderTerrain();
+    }
+
+    @FXML
     private void handleClearObstacles() {
-    courseConfig.clearObstacles();
-    renderTerrain();
+        courseConfig.clearObstacles();
+        addBorderWalls();
+        renderTerrain();
+    }
+
+    public void restoreState(CourseConfig config, Terrain terrain) {
+        this.courseConfig = config;
+        this.currentTerrain = terrain;
+        suppressPreview = true;
+        String fn = config.getHeightFunctionName().toLowerCase();
+        heightFunctionCombo.setValue(fn.contains("hill") ? "Hill" : "Flat");
+        ballPositionSliderX.setValue(config.getStartX());
+        ballPositionSliderY.setValue(config.getStartY());
+        targetPositionSliderX.setValue(config.getTargetX());
+        targetPositionSliderY.setValue(config.getTargetY());
+        targetRadiusSlider.setValue(config.getTargetRadius());
+        suppressPreview = false;
+        renderTerrain();
     }
 
     public Color getColorForHeight(double h) {
@@ -326,9 +374,9 @@ public class TerrainInputInterfaceController {
 
         //positive heights land
 
-        // 0 → 3 : Light green (144,238,144) → Medium green (34,139,34)
-        if (hNorm < 3) {
-            double t = hNorm / 3.0;
+        // 0 → 0.7 : Light green (144,238,144) → Medium green (34,139,34)
+        if (hNorm < 0.7) {
+            double t = hNorm / 0.7;
 
             int r = (int) ((1 - t) * 144 + t * 34);
             int g = (int) ((1 - t) * 238 + t * 139);
@@ -337,9 +385,9 @@ public class TerrainInputInterfaceController {
             return Color.rgb(r, g, b);
         }
 
-        // 3 → 6 : Medium green -> Yellow
+        // 0.7 → 6 : Medium green -> Yellow
         if (hNorm < 6) {
-            double t = (hNorm - 3) / 3.0;
+            double t = (hNorm - 0.7) / 5.3;
 
             int r = (int) ((1 - t) * 34 + t * 255);
             int g = (int) ((1 - t) * 139 + t * 255);
@@ -400,17 +448,27 @@ public class TerrainInputInterfaceController {
 
     private void addBorderWalls() {
     double thickness = 0.4;
-
-    // BOTTOM
     courseConfig.addWall(10.0, 0.0, 20.0, thickness);
-
-    // TOP
     courseConfig.addWall(10.0, 20.0, 20.0, thickness);
-
-    // LEFT
     courseConfig.addWall(0.0, 10.0, thickness, 20.0);
-
-    // RIGHT
     courseConfig.addWall(20.0, 10.0, thickness, 20.0);
+    }
+
+    private Color texturizedColor(Color base, int gx, int gy, double height) {
+        if (height < 0) return base;
+        double wave = Math.sin(gx * 0.63 + gy * 0.41) * 5.0
+                    + Math.sin(gx * 1.31 - gy * 0.97) * 3.5;
+        int n = ((gx * 374761) ^ (gy * 6857)) & 0xFF;
+        double grain = ((n & 0x0F) - 7) * 0.4;
+        double v = wave + grain;
+        return Color.rgb(
+            clamp255(base.getRed()   * 255 + v * 0.3),
+            clamp255(base.getGreen() * 255 + v * 0.9),
+            clamp255(base.getBlue()  * 255 + v * 0.2)
+        );
+    }
+
+    private int clamp255(double v) {
+        return (int) Math.max(0, Math.min(255, v));
     }
     }
