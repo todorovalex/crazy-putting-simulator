@@ -1,4 +1,5 @@
-package testsystems.ode.physicsEngine;
+package testsystems.ode.physicsEngine.bots;
+import testsystems.ode.physicsEngine.simulation.ShotInput;
 
 public interface BotNoGuess {
     
