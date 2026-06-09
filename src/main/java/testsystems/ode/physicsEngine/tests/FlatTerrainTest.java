@@ -1,8 +1,8 @@
 package testsystems.ode.physicsEngine.tests;
 
-import testsystems.ode.physicsEngine.bots.BotInterface;
 import testsystems.ode.physicsEngine.bots.RaphtonNewton;
 import testsystems.ode.physicsEngine.bots.RuleBasedBot;
+import testsystems.ode.physicsEngine.bots.BotInterfaces.BotInterface;
 import testsystems.ode.physicsEngine.simulation.ShotInput;
 import testsystems.ode.physicsEngine.simulation.ShotSimulator;
 import testsystems.ode.physicsEngine.terrain.Terrain;

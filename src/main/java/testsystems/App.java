@@ -11,6 +11,7 @@ public class App extends Application {
     public void start(Stage stage) throws Exception {
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("/testsystems/puttingGameInterface/terrainInputInterface.fxml")
+            // getClass().getResource("/testsysteloktaVolteraace.fxml")
         );
 
         Scene scene = new Scene(loader.load(), 600, 600);

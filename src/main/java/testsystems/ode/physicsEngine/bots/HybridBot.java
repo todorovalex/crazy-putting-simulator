@@ -1,5 +1,6 @@
 package testsystems.ode.physicsEngine.bots;
 
+import testsystems.ode.physicsEngine.bots.BotInterfaces.BotWithPosition;
 import testsystems.ode.physicsEngine.simulation.ShotInput;
 import testsystems.ode.physicsEngine.simulation.ShotSimulator;
 

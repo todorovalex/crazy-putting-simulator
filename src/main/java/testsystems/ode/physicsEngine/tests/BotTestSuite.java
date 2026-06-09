@@ -5,9 +5,9 @@ import java.util.List;
 
 import testsystems.ode.input.CourseConfig;
 import testsystems.ode.input.PredefinedCourse;
-import testsystems.ode.physicsEngine.bots.BotInterface;
 import testsystems.ode.physicsEngine.bots.HybridBot;
 import testsystems.ode.physicsEngine.bots.RuleBasedBot;
+import testsystems.ode.physicsEngine.bots.BotInterfaces.BotInterface;
 import testsystems.ode.physicsEngine.collision.Obstacle;
 import testsystems.ode.physicsEngine.simulation.ShotInput;
 import testsystems.ode.physicsEngine.simulation.ShotSimulator;

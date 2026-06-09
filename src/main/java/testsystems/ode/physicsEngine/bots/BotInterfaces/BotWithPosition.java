@@ -1,4 +1,4 @@
-package testsystems.ode.physicsEngine.bots;
+package testsystems.ode.physicsEngine.bots.BotInterfaces;
 
 import testsystems.ode.physicsEngine.simulation.ShotInput;
 

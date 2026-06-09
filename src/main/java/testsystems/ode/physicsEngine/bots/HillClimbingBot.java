@@ -2,6 +2,7 @@ package testsystems.ode.physicsEngine.bots;
 
 import java.util.Random;
 
+import testsystems.ode.physicsEngine.bots.BotInterfaces.BotWithPosition;
 import testsystems.ode.physicsEngine.simulation.ShotInput;
 import testsystems.ode.physicsEngine.simulation.ShotSimulator;
 import testsystems.ode.physicsEngine.terrain.PredefinedTerrain;
@@ -80,6 +81,10 @@ public class HillClimbingBot implements BotWithPosition {
 
             if (r == 0) {
                 // Warm start: point straight at the target with a sensible speed
+                // Initializing 
+                // distance: euclidean distance between the ball's position and target position. 
+                // Speed: to a sensible speed picked based on distance (not too hard, not too soft)
+                // Angle: direct line-of-sight from start to target
                 double dist = Math.sqrt(Math.pow(targetX - startX, 2)
                         + Math.pow(targetY - startY, 2));
                 initSpeed = Math.min(Math.max(dist * 0.3, SPEED_MIN), SPEED_MAX);
