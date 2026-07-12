@@ -1,14 +1,26 @@
 # Crazy Putting Simulator
 
-Mini golf physics simulator with ODE solvers and automated bot strategies built in Java.
+Mini golf physics simulator built in Java as part of BSc Data Science & AI at Maastricht University (Year 1, 2025–2026).
 
-## What it does
-- Simulates golf ball motion on sloping terrain using RK4 numerical ODE solver
-- Physics engine handles friction, gravity, walls, sand, and water obstacles
+## Overview
+Simulates golf ball motion on sloping terrain using numerical ODE solvers. Includes a full physics engine and three automated bot strategies.
+
+## Features
+- Physics engine with friction, gravity, walls, sand, and water obstacles
+- RK4 numerical ODE solver for accurate ball trajectory simulation
 - Three automated bots: rule-based, hill-climbing ML bot, and Newton-Raphson hybrid
+- Interactive GUI built with JavaFX
 
-## Technologies
+## My Contribution
+This was a group project of 7 students. My main responsibilities:
+- Built the entire **input module** and **SimulationConfig** system — handles all user configuration and course setup
+- Designed and implemented the **GameController** and **gameInterface.fxml** — the core interaction layer between user and simulation
+- Led **TerrainInputInterfaceController** — manages terrain input and configuration
+- Contributed to **PredefinedCourse** setup and bot evaluation/comparison
+- Led **presentation design and slides** across all phases
+
+## Tech Stack
 Java, JavaFX
 
-## Project
-Maastricht University — BSc Data Science and AI — Year 1 (2025–2026)
+## Team
+Group project — 7 members
