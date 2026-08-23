@@ -4,8 +4,6 @@ Physics Engine • ODE Solvers • Optimization Bots • JavaFX
 
 A physics-based golf simulator that models ball dynamics on arbitrary terrains using numerical ODE solvers and autonomous optimization agents.
 
-Developed as a team project for BSc Data Science & Artificial Intelligence at Maastricht University (Year 1, 2025–2026).
-
 ---
 
 ## Overview
@@ -52,7 +50,7 @@ The project follows a modular event-driven architecture:
 
 ## My Contribution
 
-This was a team project of 7 students. My primary responsibilities centred on the **user interaction layer and system configuration**:
+Although this was a team project, my primary responsibilities centred on the **user interaction layer and system configuration**:
 
 - Designed and implemented the **Input Module** — handles all user input, course configuration, and simulation parameters
 - Built the **GameController** — core event dispatcher connecting user actions to the physics engine and bots
